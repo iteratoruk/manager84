@@ -1,4 +1,4 @@
-// Outside the seal. Scenario: A goal goes up in the minute it is scored.
+// Outside the seal. Scenarios: A goal goes up in the minute it is scored. The final score.
 import { readFileSync } from "node:fs";
 import { check, finish, newMachine, switchOn, type } from "./bench.mjs";
 
@@ -22,15 +22,17 @@ function screen() {
     );
 }
 
-// What the screen says: the clock, each club's score, and a line for each goal.
+// What the screen says: the clock or full time, each club's score, and a line for each goal.
 function look() {
     const lines = screen();
     const text = lines.join("\n");
     const clock = /\bMINUTE +(\d+)/.exec(text);
     const scores = CLUBS.map((club) => new RegExp(`${club} +(\\d+)`).exec(text));
-    if (!clock || scores.includes(null)) return null;
+    const over = /\bFULL TIME\b/.test(text);
+    if (!(clock || over) || scores.includes(null)) return null;
     return {
-        minute: Number(clock[1]),
+        over,
+        minute: clock ? Number(clock[1]) : null,
         score: scores.map((score) => Number(score[1])),
         goals: lines
             .map((line) => /^ *(\d+) +([A-Z ]+?) *$/.exec(line))
@@ -49,11 +51,12 @@ const looks = [];
 await session.type("RUN");
 for (let frame = 0; frame < FRAMES_IN_A_MINUTE; frame++) {
     const seen = look();
-    if (seen) looks.push(seen);
+    if (seen) looks.push({ ...seen, frame });
     await session.runFor(FRAME);
 }
 // The last look in each minute, when everything that happened in it has gone up.
-const minutes = looks.filter((seen, i) => seen.minute !== looks[i + 1]?.minute);
+const played = looks.filter((seen) => !seen.over);
+const minutes = played.filter((seen, i) => seen.minute !== played[i + 1]?.minute);
 const ticks = minutes.map((seen) => seen.minute);
 check("the minutes tick by one at a time", ticks.length > 1 && ticks.every((m, i) => m === i + 1), `${ticks.length} seen`);
 
@@ -77,12 +80,25 @@ const scoreFollows = minutes.every((seen, i) => {
 check("the score goes up by one with each goal", goals.length > 0 && scoreFollows);
 
 // And he has seen no sign of the goal before that minute
-const noSign = looks.every((seen) =>
+const noSign = played.every((seen) =>
     CLUBS.every((club, c) => {
         const due = goals.filter((goal) => goal.club === club && goal.minute <= seen.minute).length;
         return seen.score[c] <= due && seen.goals.filter((goal) => goal.club === club).length <= due;
     }),
 );
 check("there is no sign of a goal before its minute", goals.length > 0 && noSign);
+
+// When the clock reaches 90, then Miles sees that the match is over
+const final = looks.find((seen) => seen.over);
+check("full time comes after 90 minutes", Boolean(final) && ticks.at(-1) === 90, `last minute seen ${ticks.at(-1)}`);
+check("full time takes the place of the clock", final?.minute === null);
+
+// And each club's score is the number of its goals he has seen
+const tally = CLUBS.map((club) => goals.filter((goal) => goal.club === club).length);
+check("the final score is the goals he has seen", final?.score.join() === tally.join(), `${final?.score.join("-")}, saw ${tally.join("-")}`);
+
+// And less than a minute has passed since kick-off
+const seconds = final && (final.frame - looks[0].frame) / 50;
+check("less than a minute has passed", seconds < 60, `${seconds} seconds`);
 
 finish(session);
