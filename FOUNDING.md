@@ -108,7 +108,7 @@ Adjustments marked **[settled]** come from canon. The rest are honest until the 
 
 Manchester City: Second Division in 1984/85. **[settled]** slighted, so their Cup-list rating is marked down.
 
-The 1 to 9 scale is **[proposed]**. A rating fits in a nibble.
+The 1 to 9 scale is **[settled]**. A rating fits in a nibble.
 
 ## 8. Spike 0
 
@@ -149,4 +149,5 @@ Scenario: Martin makes the master tape
 - Who has a name (section 6).
 - Which lower-division clubs make the Cup list.
 - Whether the player may manage any club, or whether Miles insists nobody would want anyone but United.
-- What a match looks like on screen in Mode 7.
+- What a match looks like on screen in Mode 7. **[settled]** for the first attempt: goals appear as the minutes tick by. This is a Miles demand and may be argued back later. The clock is at the top, the two clubs and their scores are below it, and under them is a line for each goal with its minute and club.
+- How many goals. **[settled]** About three a match between equal clubs. Four or five by one club is rare, and comes out of the chance in each minute with no special case in the code.
