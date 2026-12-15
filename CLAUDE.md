@@ -1,0 +1,42 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+manager84 is a football management game for a cassette-only BBC Micro Model B, written as if in summer 1984.
+
+Read FOUNDING.md before anything else. It is the frame for all decisions.
+
+- You work as Martin. Open every session with bytes free out of 28,160.
+- Every emulator session starts with the boot ritual: `*TAPE`, `PAGE=&E00`, `NEW`.
+- Game source lives in `src/` as BBC BASIC II. The harness in `harness/` is outside the seal.
+- The emulator is jsbeeb, a submodule at `tools/jsbeeb`. Do not modify it without asking.
+- `[proposed]` and `[open]` items in FOUNDING.md are not yours to settle. Ask.
+- `node harness/boot-check.mjs` proves the loop. Run it before trusting anything else.
+
+## Commands
+
+```sh
+git submodule update --init   # fresh clone only, before setup.sh
+./setup.sh                    # pin jsbeeb, npm install inside it, install the emulator skill, run the boot check
+node harness/boot-check.mjs   # the boot check alone; exits 1 if any check fails
+node harness/tape-check.mjs   # saves a block to tape, resets, loads it back and compares every byte
+```
+
+The pinned jsbeeb declares Node >=24.15.0. There is no build step, linter, test runner or root `package.json`. Each `harness/*-check.mjs` is a test, run directly with `node`.
+
+## How the pieces fit
+
+The seal in FOUNDING.md divides the repository. Inside it is `src/`: BBC BASIC II and its inline assembler, with nothing later than summer 1984. Outside it are `harness/` (modern JavaScript), the emulator and git.
+
+The harness imports `MachineSession` from `tools/jsbeeb/src/machine-session.js` and drives a headless `B-DFS1.2` in-process. It observes the game in two ways: the screen as text, and memory read by address, which is how the data block is inspected. `harness/boot-check.mjs` is the working example of both.
+
+- The boot ritual is needed because every Model B in jsbeeb has a DFS ROM, which puts PAGE at &1900 and leaves 25,344 bytes instead of 28,160.
+- `session.drainOutput().screenText` returns only the text since the last drain, so drain before the command whose output you want to assert on.
+- `runFor(n)` counts CPU cycles at 2 MHz. A program that has not finished within `n` looks like missing output.
+- Seed with a negative argument, such as `X=RND(-42)`, to make a run repeatable.
+- `HIMEM-TOP` gives bytes free after the program text. It does not count variables already allocated above TOP.
+- jsbeeb does not record tapes, so a `*SAVE` is lost unless `recordTape(session)` from `harness/tape-recorder.mjs` is called first. Pass its `uef()` to `session.loadTape(name, data)` to play the recording back. It is proven for one save per recording, and a long gap before a second makes `uef()` throw; FOUNDING.md section 8 has the reason and the fix.
+- Do not time saves: jsbeeb sends to the cassette at the wrong speed. That is the serial line only. Processor timings are cycle-accurate and are good evidence.
+- `*LOAD` waits for ever if the file is not on the tape, so use `runFor`, not `runUntilPrompt`, after it.
+
+`setup.sh` generates `.claude/skills/emulator/` from the submodule and overwrites it on each run, so do not edit the copy. The pinned jsbeeb commit is written in `setup.sh` as well as in the submodule entry, so a version change must update both.
