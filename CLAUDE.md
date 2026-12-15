@@ -28,7 +28,7 @@ The pinned jsbeeb declares Node >=24.15.0. There is no build step, linter, test 
 
 The seal in FOUNDING.md divides the repository. Inside it is `src/`: BBC BASIC II and its inline assembler, with nothing later than summer 1984. Outside it are `harness/` (modern JavaScript), the emulator and git.
 
-The harness imports `MachineSession` from `tools/jsbeeb/src/machine-session.js` and drives a headless `B-DFS1.2` in-process. It observes the game in two ways: the screen as text, and memory read by address, which is how the data block is inspected. `harness/boot-check.mjs` is the working example of both.
+`harness/bench.mjs` holds what every check shares: the boot ritual, typing at the machine, and the pass or fail tally. It imports `MachineSession` from `tools/jsbeeb/src/machine-session.js` and drives a headless `B-DFS1.2` in-process. The checks observe the game in two ways: the screen as text, and memory read by address, which is how the data block is inspected. `harness/boot-check.mjs` is the working example of both.
 
 - The boot ritual is needed because every Model B in jsbeeb has a DFS ROM, which puts PAGE at &1900 and leaves 25,344 bytes instead of 28,160.
 - `session.drainOutput().screenText` returns only the text since the last drain, so drain before the command whose output you want to assert on.

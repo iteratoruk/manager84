@@ -1,25 +1,13 @@
 // Outside the seal. Scenario: A goal goes up in the minute it is scored.
 import { readFileSync } from "node:fs";
-import { MachineSession } from "../tools/jsbeeb/src/machine-session.js";
+import { check, finish, newMachine, switchOn, type } from "./bench.mjs";
 
 const CLUBS = ["MANCHESTER UNITED", "LIVERPOOL"];
 const FRAME = 40000;
 const FRAMES_IN_A_MINUTE = 50 * 60;
 const program = readFileSync(new URL("../src/match.bas", import.meta.url), "ascii");
 
-const session = new MachineSession("B-DFS1.2");
-await session.initialise();
-
-async function type(line) {
-    await session.type(line);
-    return (await session.runUntilPrompt()).screenText;
-}
-
-const failures = [];
-function check(name, ok, detail) {
-    console.log(`${ok ? "ok  " : "FAIL"} ${name}${detail ? "  (" + detail + ")" : ""}`);
-    if (!ok) failures.push(name);
-}
+const session = await newMachine();
 
 // The 25 lines of the Mode 7 screen as Miles sees them now, wherever scrolling has left the top line.
 function screen() {
@@ -52,9 +40,9 @@ function look() {
 }
 
 // Given Manchester United are at home to Liverpool
-await session.boot(10);
-for (const line of ["*TAPE", "PAGE=&E00", "NEW", ...program.split("\n").filter(Boolean)]) await type(line);
-await type("X=RND(-42)");
+await switchOn(session);
+for (const line of program.split("\n").filter(Boolean)) await type(session, line);
+await type(session, "X=RND(-42)");
 
 // When the clock reaches a minute in which a club scores
 const looks = [];
@@ -97,8 +85,4 @@ const noSign = looks.every((seen) =>
 );
 check("there is no sign of a goal before its minute", goals.length > 0 && noSign);
 
-session.destroy();
-if (failures.length) {
-    console.error(`${failures.length} check(s) failed`);
-    process.exit(1);
-}
+finish(session);
