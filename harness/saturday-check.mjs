@@ -31,6 +31,9 @@ await typeProgram(session);
 await type(session, "X=RND(-42)");
 await type(session, "CLS");
 await session.type("RUN");
+// Miles is impatient and presses SPACE during the match. The Beeb remembers it.
+await session.runFor(5 * SECOND * FRAME);
+await press(session, "Space");
 
 // When United's match reaches full time
 const early = new Set();

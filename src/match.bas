@@ -1,5 +1,6 @@
    10 MODE 7
    20 PROCmatch("MAN UTD",9,"WATFORD",6)
+   21 *FX15,1
    22 REPEAT UNTIL GET=32
    24 CLS
    30 END
