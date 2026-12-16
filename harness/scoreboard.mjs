@@ -49,3 +49,11 @@ export function look(session, clubs) {
             .map((goal) => ({ minute: Number(goal[1]), club: goal[2] })),
     };
 }
+
+// The results on the screen now, such as "QPR 1 WEST BROM 0".
+export function allResults(session) {
+    return screen(session)
+        .map((line) => /^ *([A-Z ]+?) +(\d+) +([A-Z ]+?) +(\d+) *$/.exec(line))
+        .filter(Boolean)
+        .map(([, home, homeScore, away, awayScore]) => ({ home, away, score: `${homeScore}-${awayScore}` }));
+}

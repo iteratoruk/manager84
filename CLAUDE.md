@@ -24,6 +24,7 @@ node harness/boot-check.mjs   # the boot check alone; exits 1 if any check fails
 node harness/tape-check.mjs   # saves a block to tape, resets, loads it back and compares every byte
 node harness/match-check.mjs   # watches one match on the screen
 node harness/saturday-check.mjs # the opening day, from United's kick-off
+node harness/different-check.mjs # two switch-ons give two different Saturdays
 node harness/ratings-check.mjs # plays 100 matches on ten Beebs at once; takes about two minutes
 node harness/source-check.mjs  # src/ is what the machine lists; prints each program's size in bytes
 node harness/list.mjs src/match.bas  # after editing a program: replace the file with the machine's listing
@@ -40,7 +41,7 @@ The seal in FOUNDING.md divides the repository. Inside it is `src/`: BBC BASIC I
 - The boot ritual is needed because every Model B in jsbeeb has a DFS ROM, which puts PAGE at &1900 and leaves 25,344 bytes instead of 28,160.
 - `session.drainOutput().screenText` returns only the text since the last drain, so drain before the command whose output you want to assert on.
 - `runFor(n)` counts CPU cycles at 2 MHz. A program that has not finished within `n` looks like missing output.
-- Seed with a negative argument, such as `X=RND(-42)`, to make a run repeatable.
+- Seed with a negative argument, such as `X=RND(-42)`, to make a run repeatable. That works for a procedure called directly. The whole game takes its own seed from the clock at kick-off.
 - `src/clubs.bas` fills the data block at `&5C00` (FOUNDING.md section 5). Type it in and `RUN` it, then `NEW`, before `src/match.bas`; `fillDataBlock` in `harness/scoreboard.mjs` does this. `MODE` puts HIMEM back to `&7C00`, so set HIMEM again after it.
 - `HIMEM-TOP` gives bytes free after the program text. It does not count variables already allocated above TOP.
 - jsbeeb does not record tapes, so a `*SAVE` is lost unless `recordTape(session)` from `harness/tape-recorder.mjs` is called first. Pass its `uef()` to `session.loadTape(name, data)` to play the recording back. It is proven for one save per recording, and a long gap before a second makes `uef()` throw; FOUNDING.md section 8 has the reason and the fix.

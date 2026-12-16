@@ -1,6 +1,6 @@
 // Outside the seal. Scenarios: United's match comes first. The results come in. Everybody plays once.
 import { check, finish, newMachine, press, switchOn, type } from "./bench.mjs";
-import { FRAME, FRAMES_IN_A_MINUTE, fillDataBlock, look, screen, typeProgram } from "./scoreboard.mjs";
+import { FRAME, FRAMES_IN_A_MINUTE, allResults, fillDataBlock, look, screen, typeProgram } from "./scoreboard.mjs";
 
 const UNITED = ["MAN UTD", "WATFORD"];
 // The other ten fixtures of Saturday 25 August 1984.
@@ -23,16 +23,10 @@ const finalScore = () => {
     const seen = look(session, UNITED);
     return seen?.over ? seen.score.join("-") : null;
 };
-// The results on the screen now, such as "QPR 1 WEST BROM 0".
-const allResults = () =>
-    screen(session)
-        .map((line) => /^ *([A-Z ]+?) +(\d+) +([A-Z ]+?) +(\d+) *$/.exec(line))
-        .filter(Boolean)
-        .map(([, home, homeScore, away, awayScore]) => ({ home, away, score: `${homeScore}-${awayScore}` }));
 // All but United's, as a map from the fixture to its score.
 const results = () =>
     new Map(
-        allResults()
+        allResults(session)
             .filter(({ home, away }) => ![home, away].includes("MAN UTD"))
             .map(({ home, away, score }) => [`${home} v ${away}`, score]),
     );
@@ -42,9 +36,11 @@ const otherClubs = () => OTHERS.flat().filter((club) => screen(session).some((li
 await switchOn(session);
 await fillDataBlock(session);
 await typeProgram(session);
-await type(session, "X=RND(-42)");
 await type(session, "CLS");
 await session.type("RUN");
+// He presses SPACE to kick off
+await session.runFor(SECOND * FRAME);
+await press(session, "Space");
 // Miles is impatient and presses SPACE during the match. The Beeb remembers it.
 await session.runFor(5 * SECOND * FRAME);
 await press(session, "Space");
@@ -101,7 +97,7 @@ const goals = [...last.values()].flatMap((result) => result.split("-").map(Numbe
 check("there are about three goals a match", goals >= 15 && goals <= 45, `${goals} in all`);
 
 // Scenario: Everybody plays once. When all the results are in, then Miles sees eleven, with United's among them
-const page = allResults();
+const page = allResults(session);
 const uniteds = page.filter(({ home, away }) => home === UNITED[0] && away === UNITED[1]);
 check("there are eleven results", page.length === 11, `${page.length} seen`);
 check("United's is among them, as he saw it finish", uniteds.length === 1 && uniteds[0].score === score, uniteds[0]?.score);
