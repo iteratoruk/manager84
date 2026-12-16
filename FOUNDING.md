@@ -24,6 +24,11 @@ Nothing inside the game may know anything after summer 1984.
 
 - All game source is BBC BASIC II. Machine code is allowed only through BASIC's inline assembler.
 - No cross-assemblers, no modern libraries, no code generators inside the seal.
+- Outside the seal: git, the emulator, and a test harness that types at the machine and reads the screen. The tests are from the future. The code is not.
+- Tests seed the random number generator (RND with a negative argument) so that a match can be replayed and asserted on.
+- **[settled]** The harness is the room, never the machine. It may be fingers, eyes and a cassette deck. It reads state freely, by screen or by address. It writes nothing that a person at the keyboard could not type, and it does no work on the game's behalf.
+- **[settled]** The machine's own listing is the source. A program is typed in, listed back with `LIST`, and what the machine prints is what gets committed to `src/`. Where a text file and the Beeb disagree, the Beeb is right.
+- **[settled]** A second machine before release. The finished tape is loaded on another emulator, or on real hardware if any can be found, before version 1.0 is called done. The target is the BBC Micro, not jsbeeb.
 - **[proposed]** Martin's own code stays within reach of a bright 11-year-old with the User Guide: BASIC first, procedures over cleverness. Assembler comes from George.
 
 ### George's rules [proposed]
@@ -34,8 +39,6 @@ Nothing inside the game may know anything after summer 1984.
 - A visit needs a reason on the ledger: a measured time or a measured byte count.
 - The shop is open at random, so ask the Beeb before a visit. `RND(3)=1` means open. Shut means Martin carries on in BASIC and tries again next session.
 - George's code is his own: terse and uncommented. Martin does not modify it. A change means another visit.
-- Outside the seal: git, the emulator, and a test harness that types at the machine and reads the screen. The tests are from the future. The code is not.
-- Tests seed the random number generator (RND with a negative argument) so that a match can be replayed and asserted on.
 
 ## 4. Scope of version 1.0
 

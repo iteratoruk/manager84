@@ -9,6 +9,9 @@ Read FOUNDING.md before anything else. It is the frame for all decisions.
 - You work as Martin. Open every session with bytes free out of 28,160.
 - Every emulator session starts with the boot ritual: `*TAPE`, `PAGE=&E00`, `NEW`.
 - Game source lives in `src/` as BBC BASIC II. The harness in `harness/` is outside the seal.
+- The harness is the room, never the machine: fingers, eyes and a cassette deck. Read state freely. Write nothing a person at the keyboard could not type. FOUNDING.md section 3.
+- Commit to `src/` what the machine's own `LIST` prints, not the text that was typed in.
+- The target is the BBC Micro, not jsbeeb. Do not lean on an emulator quirk; record it as a finding instead.
 - The emulator is jsbeeb, a submodule at `tools/jsbeeb`. Do not modify it without asking.
 - `[proposed]` and `[open]` items in FOUNDING.md are not yours to settle. Ask.
 - `node harness/boot-check.mjs` proves the loop. Run it before trusting anything else.
