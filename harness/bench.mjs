@@ -12,6 +12,14 @@ export async function type(session, line) {
     return (await session.runUntilPrompt()).screenText;
 }
 
+// One key down and up again, with no RETURN after it.
+export async function press(session, key) {
+    session.keyDown(key);
+    await session.runFor(200000);
+    session.keyUp(key);
+    await session.runFor(200000);
+}
+
 export async function typeIn(session, program) {
     for (const line of program.split("\n").filter(Boolean)) await type(session, line);
 }

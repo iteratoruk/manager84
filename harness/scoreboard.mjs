@@ -12,7 +12,7 @@ export async function typeProgram(session) {
 }
 
 // The 25 lines of the Mode 7 screen as Miles sees them now, wherever scrolling has left the top line.
-function screen(session) {
+export function screen(session) {
     const [low, high] = session.readMemory(0x350, 2);
     const top = (high << 8) + low - 0x7c00;
     const memory = session.readMemory(0x7c00, 1024);

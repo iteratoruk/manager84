@@ -23,6 +23,7 @@ Read FOUNDING.md before anything else. It is the frame for all decisions.
 node harness/boot-check.mjs   # the boot check alone; exits 1 if any check fails
 node harness/tape-check.mjs   # saves a block to tape, resets, loads it back and compares every byte
 node harness/match-check.mjs   # watches one match on the screen
+node harness/saturday-check.mjs # the opening day, from United's kick-off
 node harness/ratings-check.mjs # plays 100 matches on ten Beebs at once; takes about two minutes
 node harness/source-check.mjs  # src/ is what the machine lists; prints each program's size in bytes
 node harness/list.mjs src/match.bas  # after editing a program: replace the file with the machine's listing

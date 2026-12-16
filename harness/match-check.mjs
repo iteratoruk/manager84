@@ -2,7 +2,7 @@
 import { check, finish, newMachine, switchOn, type } from "./bench.mjs";
 import { FRAME, FRAMES_IN_A_MINUTE, look, typeProgram } from "./scoreboard.mjs";
 
-const CLUBS = ["MANCHESTER UNITED", "LIVERPOOL"];
+const CLUBS = ["MAN UTD", "LIVERPOOL"];
 
 const session = await newMachine();
 
@@ -13,7 +13,7 @@ await type(session, "X=RND(-42)");
 
 // When the clock reaches a minute in which a club scores
 const looks = [];
-await session.type("RUN");
+await session.type('PROCmatch("MAN UTD",9,"LIVERPOOL",7)');
 for (let frame = 0; frame < FRAMES_IN_A_MINUTE; frame++) {
     const seen = look(session, CLUBS);
     if (seen) looks.push({ ...seen, frame });

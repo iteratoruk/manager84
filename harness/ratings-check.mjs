@@ -17,7 +17,7 @@ async function play(seed, home, away) {
 }
 
 // Given a club rated 9 and a club rated 5
-const nine = { name: "MANCHESTER UNITED", rating: 9 };
+const nine = { name: "MAN UTD", rating: 9 };
 const five = { name: "CHELSEA", rating: 5 };
 
 // When they play each other 100 times, half of them at each ground
