@@ -4,7 +4,7 @@
    40 PROCmatch(H$,H%,V$,V%)
    50 *FX15,1
    60 REPEAT UNTIL GET=32
-   70 CLS
+   70 CLS:PROCscore(5)
    80 FOR F%=1 TO 10
    90 PROCfixture(F%)
   100 PROCkickoff
@@ -12,7 +12,7 @@
   120 IF FNscored(H%) A%=A%+1
   130 IF FNscored(V%) B%=B%+1
   140 NEXT
-  150 PROCscore(F%)
+  150 PROCscore(F%+(F%<6))
   160 NEXT
   170 END
   180 DEF PROCmatch(H$,H%,V$,V%)

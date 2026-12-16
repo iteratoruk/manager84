@@ -1,4 +1,4 @@
-// Outside the seal. Scenarios: United's match comes first. The results come in.
+// Outside the seal. Scenarios: United's match comes first. The results come in. Everybody plays once.
 import { check, finish, newMachine, press, switchOn, type } from "./bench.mjs";
 import { FRAME, FRAMES_IN_A_MINUTE, fillDataBlock, look, screen, typeProgram } from "./scoreboard.mjs";
 
@@ -23,13 +23,18 @@ const finalScore = () => {
     const seen = look(session, UNITED);
     return seen?.over ? seen.score.join("-") : null;
 };
-// The other results on the screen now, such as "QPR 1 WEST BROM 0", as a map from the fixture to its score.
+// The results on the screen now, such as "QPR 1 WEST BROM 0".
+const allResults = () =>
+    screen(session)
+        .map((line) => /^ *([A-Z ]+?) +(\d+) +([A-Z ]+?) +(\d+) *$/.exec(line))
+        .filter(Boolean)
+        .map(([, home, homeScore, away, awayScore]) => ({ home, away, score: `${homeScore}-${awayScore}` }));
+// All but United's, as a map from the fixture to its score.
 const results = () =>
     new Map(
-        screen(session)
-            .map((line) => /^ *([A-Z ]+?) +(\d+) +([A-Z ]+?) +(\d+) *$/.exec(line))
-            .filter((result) => result && ![result[1], result[3]].includes("MAN UTD"))
-            .map(([, home, homeScore, away, awayScore]) => [`${home} v ${away}`, `${homeScore}-${awayScore}`]),
+        allResults()
+            .filter(({ home, away }) => ![home, away].includes("MAN UTD"))
+            .map(({ home, away, score }) => [`${home} v ${away}`, score]),
     );
 const otherClubs = () => OTHERS.flat().filter((club) => screen(session).some((line) => line.includes(club)));
 
@@ -94,5 +99,21 @@ check("the last is in within 15 seconds", allIn?.frame < 15 * SECOND, allIn ? `$
 // They are matches, not just names: about three goals each, so about thirty in all
 const goals = [...last.values()].flatMap((result) => result.split("-").map(Number)).reduce((sum, n) => sum + n, 0);
 check("there are about three goals a match", goals >= 15 && goals <= 45, `${goals} in all`);
+
+// Scenario: Everybody plays once. When all the results are in, then Miles sees eleven, with United's among them
+const page = allResults();
+const uniteds = page.filter(({ home, away }) => home === UNITED[0] && away === UNITED[1]);
+check("there are eleven results", page.length === 11, `${page.length} seen`);
+check("United's is among them, as he saw it finish", uniteds.length === 1 && uniteds[0].score === score, uniteds[0]?.score);
+
+// And each of the 22 clubs is in exactly one of them
+const clubs = page.flatMap(({ home, away }) => [home, away]);
+const wrong = [...UNITED, ...OTHERS.flat()].filter((club) => clubs.filter((seen) => seen === club).length !== 1);
+check("every club has played once", clubs.length === 22 && wrong.length === 0, wrong.join(", "));
+
+// And they are in alphabetical order by home team, with United's in its place
+const homes = page.map(({ home }) => home);
+const inOrder = [UNITED, ...OTHERS].map(([home]) => home).sort();
+check("they are in order of home team", homes.join() === inOrder.join(), homes.join(", "));
 
 finish(session);
