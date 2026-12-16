@@ -1,14 +1,21 @@
 // Outside the seal. Types the match program in, and reads a match off the screen as Miles would.
 import { readFileSync } from "node:fs";
-import { typeIn } from "./bench.mjs";
+import { type, typeIn } from "./bench.mjs";
 
-const program = readFileSync(new URL("../src/match.bas", import.meta.url), "ascii");
+const source = (name) => readFileSync(new URL(`../src/${name}`, import.meta.url), "ascii");
 
 export const FRAME = 40000;
 export const FRAMES_IN_A_MINUTE = 50 * 60;
 
 export async function typeProgram(session) {
-    await typeIn(session, program);
+    await typeIn(session, source("match.bas"));
+}
+
+// Martin's clubs program fills the data block, which NEW leaves alone.
+export async function fillDataBlock(session) {
+    await typeIn(session, source("clubs.bas"));
+    await type(session, "RUN");
+    await type(session, "NEW");
 }
 
 // The 25 lines of the Mode 7 screen as Miles sees them now, wherever scrolling has left the top line.

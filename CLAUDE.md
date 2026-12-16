@@ -41,6 +41,7 @@ The seal in FOUNDING.md divides the repository. Inside it is `src/`: BBC BASIC I
 - `session.drainOutput().screenText` returns only the text since the last drain, so drain before the command whose output you want to assert on.
 - `runFor(n)` counts CPU cycles at 2 MHz. A program that has not finished within `n` looks like missing output.
 - Seed with a negative argument, such as `X=RND(-42)`, to make a run repeatable.
+- `src/clubs.bas` fills the data block at `&5C00` (FOUNDING.md section 5). Type it in and `RUN` it, then `NEW`, before `src/match.bas`; `fillDataBlock` in `harness/scoreboard.mjs` does this. `MODE` puts HIMEM back to `&7C00`, so set HIMEM again after it.
 - `HIMEM-TOP` gives bytes free after the program text. It does not count variables already allocated above TOP.
 - jsbeeb does not record tapes, so a `*SAVE` is lost unless `recordTape(session)` from `harness/tape-recorder.mjs` is called first. Pass its `uef()` to `session.loadTape(name, data)` to play the recording back. It is proven for one save per recording, and a long gap before a second makes `uef()` throw; FOUNDING.md section 8 has the reason and the fix.
 - Do not time saves: jsbeeb sends to the cassette at the wrong speed. That is the serial line only. Processor timings are cycle-accurate and are good evidence.

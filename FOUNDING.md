@@ -61,6 +61,8 @@ Opening split **[proposed]**:
 | Headroom (variables, stack) | 3,584 |
 | **Total** | **28,160** |
 
+**[settled]** The data block is 8,192 bytes at `&5C00`, and the program brings HIMEM down to it. It starts with the 22 clubs in the order of section 7, 13 bytes each: a 12-character name padded with spaces, then the rating. At byte 286 are the club numbers of the day's eleven fixtures, home then away, with United's first. `src/clubs.bas` fills the block and does not ship. The other two lines of the split are still **[proposed]**.
+
 House rules **[proposed]**:
 
 - Every feature is priced in bytes before it is built. Martin keeps the ledger.
