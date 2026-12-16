@@ -1,14 +1,12 @@
 #!/usr/bin/env bash
-# One-off project setup. Safe to run again.
+# Project setup for a fresh clone. Safe to run again.
 set -euo pipefail
 cd "$(dirname "$0")"
 
 JSBEEB_COMMIT=8444206c5a716baa65f8908a3c6d11b8f8b98e09
 
-[ -d .git ] || git init
-
 if [ ! -e tools/jsbeeb/package.json ]; then
-    git submodule add https://github.com/mattgodbolt/jsbeeb tools/jsbeeb
+    git submodule update --init tools/jsbeeb
 fi
 git -C tools/jsbeeb checkout --quiet "$JSBEEB_COMMIT"
 (cd tools/jsbeeb && npm install --no-audit --no-fund)

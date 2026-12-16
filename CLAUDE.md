@@ -19,8 +19,7 @@ Read FOUNDING.md before anything else. It is the frame for all decisions.
 ## Commands
 
 ```sh
-git submodule update --init   # fresh clone only, before setup.sh
-./setup.sh                    # pin jsbeeb, npm install inside it, install the emulator skill, run the boot check
+./setup.sh                    # fresh clone: fetch and pin jsbeeb, npm install inside it, install the emulator skill, run the boot check
 node harness/boot-check.mjs   # the boot check alone; exits 1 if any check fails
 node harness/tape-check.mjs   # saves a block to tape, resets, loads it back and compares every byte
 node harness/match-check.mjs   # watches one match on the screen
