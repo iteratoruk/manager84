@@ -8,14 +8,26 @@ export function recordTape(session) {
     let transmitting = false;
     let lastSent = 0;
 
+    // Tape that has gone past the head, in cycles. It stands still while the motor is off.
+    let passed = 0;
+    let motorStarted = session.cycles;
+    const tapeTime = () => passed + (acia.motorOn ? session.cycles - motorStarted : 0);
+
+    const setMotor = acia.setMotor.bind(acia);
+    acia.setMotor = (on) => {
+        passed = tapeTime();
+        motorStarted = session.cycles;
+        setMotor(on);
+    };
+
     function send(byte) {
-        const idle = session.cycles - lastSent;
+        const idle = tapeTime() - lastSent;
         // The line idles at the leader tone, so a silence longer than a byte is a leader.
         if (!sections.length) sections.push({ leader: 0, bytes: [] });
         else if (idle > 2 * acia.serialTransmitCyclesPerByte)
             sections.push({ leader: idle / model.cyclesPerSecond, bytes: [] });
         sections.at(-1).bytes.push(byte);
-        lastSent = session.cycles;
+        lastSent = tapeTime();
     }
 
     const write = acia.write.bind(acia);

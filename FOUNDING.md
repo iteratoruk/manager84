@@ -68,7 +68,7 @@ House rules **[proposed]**:
 - Every feature is priced in bytes before it is built. Martin keeps the ledger.
 - Miles has an allowance of 1,024 bytes inside the data block for random events in his own voice.
 - Data lives in one reserved block, read and written with the `?` operator. Integer arrays cost four bytes an element and are not used for the database.
-- Data is not held in DATA statements, which store everything twice. The cassette carries two files: the program, and the data block loaded with `*LOAD`.
+- Data is not held in DATA statements, which store everything twice. **[settled]** The cassette carries three files: a small loader, the data block, and the program. The loader fetches the block with `*LOAD` and then chains the program. Only the bytes of the block in use go on the tape, which is 308 today.
 - The whole game state is that one block. Saving a season is a `*SAVE` of it to tape.
 - A% to Z% are the working variables. REMs do not ship.
 
@@ -131,21 +131,29 @@ Completed on 15 December 2026, against the same commit with Node 24.24.0:
 - **Verified: bytes free.** 28,160 of 28,160 after the boot ritual with nothing loaded. The boot check's own test program leaves 28,063.
 - **[settled] Tape recording.** `harness/tape-recorder.mjs` is a tap outside the seal. It captures the bytes written to the cassette port and wraps them as a UEF image, which `loadTape` plays back after a reset. `harness/tape-check.mjs` proves it with a 640-byte block: saved, cleared, loaded, and the same in every byte.
 - **Finding: writes that never reach the tape.** Between blocks the MOS holds the serial chip in master reset but goes on writing to it. Those bytes are not sent, so the recorder ignores them.
-- **Finding: one save to a recording.** The recorder counts time while the cassette motor is off as leader tone. If a second `*SAVE` starts more than about 27 seconds of machine time after the first ends, the leader is too long for its UEF field and `uef()` throws an error.
+- **Finding: a stopped tape records nothing.** The recorder first counted time with the cassette motor off as leader tone, so a second `*SAVE` more than about 27 seconds after the first made `uef()` throw an error. It now counts time only while the motor runs, and one recording can hold any number of saves.
 - **Finding: tape speed is wrong, processor speed is not.** jsbeeb sends to the cassette at 300 baud, about 33 ms a byte, where the real machine's 1200 baud takes about 8 ms. Do not time saves in the emulator. This applies to the serial line only. The processor is emulated cycle for cycle, so a measured time for the match engine is good evidence for a visit to George.
 
-### Future scenario: the master tape
+### The master tape
 
-Not started. Section 5 puts two files on one cassette, the program and the data block. That is two saves on one recording, which the recorder refuses if the gap between them runs long. When a story needs the master tape, the fix is to stop counting time while the cassette motor is off, because a stopped tape records nothing. The wording below is **[proposed]**.
+**[settled]** As Miles, I want to load the game from a cassette, so that I can play the opening day without Martin typing it in. The files are called `CLUBS` and `SATURDAY` until the game has a name. The clubs come before the program on the tape because the loader needs them first. `harness/master-check.mjs` proves the first scenario.
 
 ```gherkin
 Scenario: Martin makes the master tape
-  Given Martin has saved the program to a cassette
+  Given Martin has saved the data block to a cassette
   And the cassette motor has been off for longer than one leader can last
-  And he has saved the data block to the same cassette
+  And he has saved the program to the same cassette
   When the machine is reset and he plays the cassette from the start
   Then the program loads and is the same as before
   And every byte of the data block is the same as before
+
+Scenario: Miles plays the tape
+  Given the Beeb has just been switched on
+  And the master tape is rewound in the cassette deck
+  When Miles types CHAIN"" and presses PLAY
+  Then the game says PRESS SPACE TO KICK OFF, with nothing more to type
+  And any SPACE he pressed while it was loading has not started the match
+  And he can play the opening day through to eleven results
 ```
 
 ## 9. Open decisions
