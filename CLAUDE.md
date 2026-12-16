@@ -24,6 +24,8 @@ node harness/boot-check.mjs   # the boot check alone; exits 1 if any check fails
 node harness/tape-check.mjs   # saves a block to tape, resets, loads it back and compares every byte
 node harness/match-check.mjs   # watches one match on the screen
 node harness/ratings-check.mjs # plays 100 matches on ten Beebs at once; takes about two minutes
+node harness/source-check.mjs  # src/ is what the machine lists; prints each program's size in bytes
+node harness/list.mjs src/match.bas  # after editing a program: replace the file with the machine's listing
 ```
 
 The pinned jsbeeb declares Node >=24.15.0. There is no build step, linter, test runner or root `package.json`. Each `harness/*-check.mjs` is a test, run directly with `node`.

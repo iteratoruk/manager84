@@ -12,6 +12,10 @@ export async function type(session, line) {
     return (await session.runUntilPrompt()).screenText;
 }
 
+export async function typeIn(session, program) {
+    for (const line of program.split("\n").filter(Boolean)) await type(session, line);
+}
+
 // Boots, then performs the boot ritual that makes the disc machine a cassette machine.
 export async function switchOn(session) {
     await session.boot(10);

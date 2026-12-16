@@ -1,6 +1,6 @@
 // Outside the seal. Types the match program in, and reads a match off the screen as Miles would.
 import { readFileSync } from "node:fs";
-import { type } from "./bench.mjs";
+import { typeIn } from "./bench.mjs";
 
 const program = readFileSync(new URL("../src/match.bas", import.meta.url), "ascii");
 
@@ -8,7 +8,7 @@ export const FRAME = 40000;
 export const FRAMES_IN_A_MINUTE = 50 * 60;
 
 export async function typeProgram(session) {
-    for (const line of program.split("\n").filter(Boolean)) await type(session, line);
+    await typeIn(session, program);
 }
 
 // The 25 lines of the Mode 7 screen as Miles sees them now, wherever scrolling has left the top line.
