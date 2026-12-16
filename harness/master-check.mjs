@@ -49,7 +49,8 @@ await martins.runFor((LONGEST_LEADER + 3) * SECOND);
 await typeProgram(martins);
 const programBefore = await program(martins);
 const savedProgram = await save(martins, 'SAVE "SATURDAY"');
-check("the machine says it saved the program", /SATURDAY +03 03C4/.test(savedProgram), `${programBefore.length} bytes`);
+const lengthInHex = programBefore.length.toString(16).toUpperCase().padStart(4, "0");
+check("the machine says it saved the program", new RegExp(`SATURDAY +\\d\\d ${lengthInHex}`).test(savedProgram), `${programBefore.length} bytes`);
 
 let tape = null;
 let fault = "";

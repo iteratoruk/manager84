@@ -23,6 +23,8 @@ Read FOUNDING.md before anything else. It is the frame for all decisions.
 node harness/boot-check.mjs   # the boot check alone; exits 1 if any check fails
 node harness/tape-check.mjs   # saves a block to tape, resets, loads it back and compares every byte
 node harness/master-check.mjs # saves the clubs and the game to one cassette and loads both back on a fresh Beeb
+node harness/play-check.mjs   # loads the master tape with CHAIN"" and plays the opening day
+node harness/make-tape.mjs    # writes the master tape to tmp/saturday.uef, to play in jsbeeb's browser version
 node harness/match-check.mjs   # watches one match on the screen
 node harness/saturday-check.mjs # the opening day, from United's kick-off
 node harness/different-check.mjs # two switch-ons give two different Saturdays
@@ -43,7 +45,7 @@ The seal in FOUNDING.md divides the repository. Inside it is `src/`: BBC BASIC I
 - `session.drainOutput().screenText` returns only the text since the last drain, so drain before the command whose output you want to assert on.
 - `runFor(n)` counts CPU cycles at 2 MHz. A program that has not finished within `n` looks like missing output.
 - Seed with a negative argument, such as `X=RND(-42)`, to make a run repeatable. That works for a procedure called directly. The whole game takes its own seed from the clock at kick-off.
-- `src/clubs.bas` fills the data block at `&5C00` (FOUNDING.md section 5). Type it in and `RUN` it, then `NEW`, before `src/match.bas`; `fillDataBlock` in `harness/scoreboard.mjs` does this. `MODE` puts HIMEM back to `&7C00`, so set HIMEM again after it.
+- `src/clubs.bas` fills the data block at `&5C00` (FOUNDING.md section 5). Type it in and `RUN` it, then `NEW`, before `src/match.bas`; `fillDataBlock` in `harness/scoreboard.mjs` does this. On the master tape `src/loader.bas` loads the block instead. `MODE` puts HIMEM back to `&7C00`, so set HIMEM again after it.
 - `HIMEM-TOP` gives bytes free after the program text. It does not count variables already allocated above TOP.
 - jsbeeb does not record tapes, so a `*SAVE` is lost unless `recordTape(session)` from `harness/tape-recorder.mjs` is called first. Pass its `uef()` to `session.loadTape(name, data)` to play the recording back. One recording can hold several saves.
 - Do not time saves: jsbeeb sends to the cassette at the wrong speed. That is the serial line only. Processor timings are cycle-accurate and are good evidence.

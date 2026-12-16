@@ -1,55 +1,56 @@
    10 MODE 7
    20 HIMEM=&5C00
    30 PRINT "PRESS SPACE TO KICK OFF"
-   40 REPEAT UNTIL GET=32
-   50 S%=RND(-TIME)
-   60 PROCfixture(0)
-   70 PROCmatch(H$,H%,V$,V%)
-   80 *FX15,1
-   90 REPEAT UNTIL GET=32
-  100 CLS:PROCscore(5)
-  110 FOR F%=1 TO 10
-  120 PROCfixture(F%)
-  130 PROCkickoff
-  140 FOR M%=1 TO 90
-  150 IF FNscored(H%) A%=A%+1
-  160 IF FNscored(V%) B%=B%+1
-  170 NEXT
-  180 PROCscore(F%+(F%<6))
-  190 NEXT
-  200 END
-  210 DEF PROCmatch(H$,H%,V$,V%)
-  220 CLS
-  230 PROCkickoff
-  240 R%=4
-  250 PROCscore(2)
-  260 FOR M%=1 TO 90
-  270 T%=TIME
-  280 PRINT TAB(0,0);"MINUTE ";M%
-  290 IF FNscored(H%) A%=A%+1:PROCgoal(H$)
-  300 IF FNscored(V%) B%=B%+1:PROCgoal(V$)
-  310 REPEAT UNTIL TIME>=T%+50
-  320 NEXT
-  330 PRINT TAB(0,0);"FULL TIME"
-  340 ENDPROC
-  350 DEF PROCkickoff
-  360 A%=0:B%=0:K%=30*(H%+V%)
-  370 ENDPROC
-  380 DEF FNscored(N%)=RND(K%)<=N%
-  390 DEF PROCgoal(C$)
-  400 PRINT TAB(0,R%);M%;" ";C$
-  410 R%=R%+1
-  420 PROCscore(2)
-  430 ENDPROC
-  440 DEF PROCscore(Y%)
-  450 PRINT TAB(0,Y%);H$;" ";A%;" ";V$;" ";B%
-  460 ENDPROC
-  470 DEF PROCfixture(F%)
-  480 P%=FNclub(F%*2):H$=FNname:H%=P%?12
-  490 P%=FNclub(F%*2+1):V$=FNname:V%=P%?12
-  500 ENDPROC
-  510 DEF FNclub(I%)=HIMEM+13*I%?(HIMEM+286)
-  520 DEF FNname
-  530 LOCAL I%,N$
-  540 FOR I%=0 TO 11:N$=N$+CHR$(P%?I%):NEXT
-  550 =N$
+   40 *FX15,1
+   50 REPEAT UNTIL GET=32
+   60 S%=RND(-TIME)
+   70 PROCfixture(0)
+   80 PROCmatch(H$,H%,V$,V%)
+   90 *FX15,1
+  100 REPEAT UNTIL GET=32
+  110 CLS:PROCscore(5)
+  120 FOR F%=1 TO 10
+  130 PROCfixture(F%)
+  140 PROCkickoff
+  150 FOR M%=1 TO 90
+  160 IF FNscored(H%) A%=A%+1
+  170 IF FNscored(V%) B%=B%+1
+  180 NEXT
+  190 PROCscore(F%+(F%<6))
+  200 NEXT
+  210 END
+  220 DEF PROCmatch(H$,H%,V$,V%)
+  230 CLS
+  240 PROCkickoff
+  250 R%=4
+  260 PROCscore(2)
+  270 FOR M%=1 TO 90
+  280 T%=TIME
+  290 PRINT TAB(0,0);"MINUTE ";M%
+  300 IF FNscored(H%) A%=A%+1:PROCgoal(H$)
+  310 IF FNscored(V%) B%=B%+1:PROCgoal(V$)
+  320 REPEAT UNTIL TIME>=T%+50
+  330 NEXT
+  340 PRINT TAB(0,0);"FULL TIME"
+  350 ENDPROC
+  360 DEF PROCkickoff
+  370 A%=0:B%=0:K%=30*(H%+V%)
+  380 ENDPROC
+  390 DEF FNscored(N%)=RND(K%)<=N%
+  400 DEF PROCgoal(C$)
+  410 PRINT TAB(0,R%);M%;" ";C$
+  420 R%=R%+1
+  430 PROCscore(2)
+  440 ENDPROC
+  450 DEF PROCscore(Y%)
+  460 PRINT TAB(0,Y%);H$;" ";A%;" ";V$;" ";B%
+  470 ENDPROC
+  480 DEF PROCfixture(F%)
+  490 P%=FNclub(F%*2):H$=FNname:H%=P%?12
+  500 P%=FNclub(F%*2+1):V$=FNname:V%=P%?12
+  510 ENDPROC
+  520 DEF FNclub(I%)=HIMEM+13*I%?(HIMEM+286)
+  530 DEF FNname
+  540 LOCAL I%,N$
+  550 FOR I%=0 TO 11:N$=N$+CHR$(P%?I%):NEXT
+  560 =N$

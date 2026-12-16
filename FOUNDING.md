@@ -136,7 +136,7 @@ Completed on 15 December 2026, against the same commit with Node 24.24.0:
 
 ### The master tape
 
-**[settled]** As Miles, I want to load the game from a cassette, so that I can play the opening day without Martin typing it in. The files are called `CLUBS` and `SATURDAY` until the game has a name. The clubs come before the program on the tape because the loader needs them first. `harness/master-check.mjs` proves the first scenario.
+**[settled]** As Miles, I want to load the game from a cassette, so that I can play the opening day without Martin typing it in. The files are `LOADER`, `CLUBS` and `SATURDAY`, in that order, until the game has a name. The clubs come before the program because the loader needs them first. `harness/master-check.mjs` proves the first scenario and `harness/play-check.mjs` the second.
 
 ```gherkin
 Scenario: Martin makes the master tape

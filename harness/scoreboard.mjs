@@ -11,6 +11,10 @@ export async function typeProgram(session) {
     await typeIn(session, source("match.bas"));
 }
 
+export async function typeLoader(session) {
+    await typeIn(session, source("loader.bas"));
+}
+
 // Martin's clubs program fills the data block, which NEW leaves alone.
 export async function fillDataBlock(session) {
     await typeIn(session, source("clubs.bas"));
