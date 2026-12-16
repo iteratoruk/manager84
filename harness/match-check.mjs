@@ -1,56 +1,21 @@
 // Outside the seal. Scenarios: A goal goes up in the minute it is scored. The final score.
-import { readFileSync } from "node:fs";
 import { check, finish, newMachine, switchOn, type } from "./bench.mjs";
+import { FRAME, FRAMES_IN_A_MINUTE, look, typeProgram } from "./scoreboard.mjs";
 
 const CLUBS = ["MANCHESTER UNITED", "LIVERPOOL"];
-const FRAME = 40000;
-const FRAMES_IN_A_MINUTE = 50 * 60;
-const program = readFileSync(new URL("../src/match.bas", import.meta.url), "ascii");
 
 const session = await newMachine();
 
-// The 25 lines of the Mode 7 screen as Miles sees them now, wherever scrolling has left the top line.
-function screen() {
-    const [low, high] = session.readMemory(0x350, 2);
-    const top = (high << 8) + low - 0x7c00;
-    const memory = session.readMemory(0x7c00, 1024);
-    return Array.from({ length: 25 }, (_, row) =>
-        Array.from({ length: 40 }, (_, column) => {
-            const byte = memory[(top + row * 40 + column) % 1024];
-            return byte > 31 && byte < 127 ? String.fromCharCode(byte) : " ";
-        }).join(""),
-    );
-}
-
-// What the screen says: the clock or full time, each club's score, and a line for each goal.
-function look() {
-    const lines = screen();
-    const text = lines.join("\n");
-    const clock = /\bMINUTE +(\d+)/.exec(text);
-    const scores = CLUBS.map((club) => new RegExp(`${club} +(\\d+)`).exec(text));
-    const over = /\bFULL TIME\b/.test(text);
-    if (!(clock || over) || scores.includes(null)) return null;
-    return {
-        over,
-        minute: clock ? Number(clock[1]) : null,
-        score: scores.map((score) => Number(score[1])),
-        goals: lines
-            .map((line) => /^ *(\d+) +([A-Z ]+?) *$/.exec(line))
-            .filter((goal) => goal && CLUBS.includes(goal[2]))
-            .map((goal) => ({ minute: Number(goal[1]), club: goal[2] })),
-    };
-}
-
 // Given Manchester United are at home to Liverpool
 await switchOn(session);
-for (const line of program.split("\n").filter(Boolean)) await type(session, line);
+await typeProgram(session);
 await type(session, "X=RND(-42)");
 
 // When the clock reaches a minute in which a club scores
 const looks = [];
 await session.type("RUN");
 for (let frame = 0; frame < FRAMES_IN_A_MINUTE; frame++) {
-    const seen = look();
+    const seen = look(session, CLUBS);
     if (seen) looks.push({ ...seen, frame });
     await session.runFor(FRAME);
 }

@@ -154,3 +154,4 @@ Scenario: Martin makes the master tape
 - Whether the player may manage any club, or whether Miles insists nobody would want anyone but United.
 - What a match looks like on screen in Mode 7. **[settled]** for the first attempt: goals appear as the minutes tick by. This is a Miles demand and may be argued back later. The clock is at the top, the two clubs and their scores are below it, and under them is a line for each goal with its minute and club.
 - How many goals. **[settled]** About three a match between equal clubs. Four or five by one club is rare, and comes out of the chance in each minute with no special case in the code.
+- How ratings count. **[settled]** The two clubs share the goals in proportion to their ratings, so a 9 and a 7 share them 9 to 7. In each minute a club's chance is its rating out of 30 times the two ratings added together. Martin can explain it.

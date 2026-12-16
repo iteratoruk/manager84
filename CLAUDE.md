@@ -23,6 +23,8 @@ git submodule update --init   # fresh clone only, before setup.sh
 ./setup.sh                    # pin jsbeeb, npm install inside it, install the emulator skill, run the boot check
 node harness/boot-check.mjs   # the boot check alone; exits 1 if any check fails
 node harness/tape-check.mjs   # saves a block to tape, resets, loads it back and compares every byte
+node harness/match-check.mjs   # watches one match on the screen
+node harness/ratings-check.mjs # plays 100 matches on ten Beebs at once; takes about two minutes
 ```
 
 The pinned jsbeeb declares Node >=24.15.0. There is no build step, linter, test runner or root `package.json`. Each `harness/*-check.mjs` is a test, run directly with `node`.

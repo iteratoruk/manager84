@@ -26,7 +26,7 @@ export function check(name, ok, detail) {
 }
 
 export function finish(session) {
-    session.destroy();
+    session?.destroy();
     if (failures.length) {
         console.error(`${failures.length} check(s) failed`);
         process.exit(1);
