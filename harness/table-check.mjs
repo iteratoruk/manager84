@@ -1,4 +1,4 @@
-// Outside the seal. Scenario: The table after the opening day.
+// Outside the seal. Scenarios: The table after the opening day. The clubs are in the right order.
 import { check, finish, newMachine, press, switchOn } from "./bench.mjs";
 import { FRAME, FRAMES_IN_A_MINUTE, allResults, fillDataBlock, look, screen, typeProgram } from "./scoreboard.mjs";
 
@@ -61,5 +61,23 @@ check("they agree with the results he saw", rows.length === 22 && disagree.lengt
 // And a win is worth three points and a draw one
 const unfair = rows.filter(({ won, drawn, points }) => points !== 3 * won + drawn);
 check("three points for a win and one for a draw", rows.length === 22 && unfair.length === 0, unfair.map(({ club }) => club).join(", "));
+
+// Scenario: The clubs are in the right order. Each rule settles only what the rules before it leave level.
+const RULES = [
+    ["points", (a, b) => b.points - a.points],
+    ["goal difference", (a, b) => b.goalsFor - b.against - (a.goalsFor - a.against)],
+    ["goals scored", (a, b) => b.goalsFor - a.goalsFor],
+    ["alphabetical", (a, b) => (a.club < b.club ? -1 : 1)],
+];
+const pairs = rows.slice(1).map((row, i) => [rows[i], row]);
+for (const [i, [rule, compare]] of RULES.entries()) {
+    const level = (a, b) => RULES.slice(0, i).every(([, earlier]) => earlier(a, b) === 0);
+    const wrong = pairs.filter(([a, b]) => level(a, b) && compare(a, b) > 0);
+    // A day on which the rule never has to separate two clubs proves nothing about it
+    const used = rows.some((a) => rows.some((b) => a !== b && level(a, b) && compare(a, b) !== 0));
+    const said = wrong.length ? `${wrong[0].map(({ club }) => club).join(" above ")}, ${wrong.length} wrong` : used ? "" : "no clubs to separate";
+    check(`in order: ${rule}`, rows.length === 22 && used && wrong.length === 0, said);
+}
+check("they are numbered from 1 to 22", rows.length === 22 && rows.every(({ position }, i) => position === i + 1));
 
 finish(session);

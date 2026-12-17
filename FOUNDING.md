@@ -61,7 +61,7 @@ Opening split **[proposed]**:
 | Headroom (variables, stack) | 3,584 |
 | **Total** | **28,160** |
 
-**[settled]** The data block is 8,192 bytes at `&5C00`, and the program brings HIMEM down to it. It starts with the 22 clubs in the order of section 7, 13 bytes each: a 12-character name padded with spaces, then the rating. At byte 286 are the club numbers of the day's eleven fixtures, home then away, with United's first. At byte 308 are the running totals, five bytes a club in the same order: won, drawn, lost, goals for, goals against. `src/clubs.bas` fills the clubs and the fixtures and does not ship. The other two lines of the split are still **[proposed]**.
+**[settled]** The data block is 8,192 bytes at `&5C00`, and the program brings HIMEM down to it. It starts with the 22 clubs in alphabetical order, so that clubs level in the table fall into place, 13 bytes each: a 12-character name padded with spaces, then the rating. At byte 286 are the club numbers of the day's eleven fixtures, home then away, with United's first. At byte 308 are the running totals, five bytes a club in the same order: won, drawn, lost, goals for, goals against. `src/clubs.bas` fills the clubs and the fixtures and does not ship. The other two lines of the split are still **[proposed]**.
 
 House rules **[proposed]**:
 
