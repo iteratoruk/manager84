@@ -1,4 +1,4 @@
-// Outside the seal. Scenario: Picking the team.
+// Outside the seal. Scenarios: Picking the team. Eleven, no more and no fewer.
 import { check, finish, newMachine, press, switchOn } from "./bench.mjs";
 import { FRAME, GOALKEEPER, fillDataBlock, find, picture, screen, team, typeProgram } from "./scoreboard.mjs";
 
@@ -54,5 +54,33 @@ check("his key takes him out again", all && mistakes.out.length === 0, mistakes.
 
 // And he can always see who is in and how many he has picked
 check("the screen always says how many he has picked", all && mistakes.count.length === 0, all ? mistakes.count.join(", ") : "");
+
+// Scenario: Eleven, no more and no fewer. Given Miles has not picked exactly eleven players
+const kickedOff = () => screen(session).some((line) => line.includes("MINUTE"));
+const change = async (players) => {
+    for (const { key } of players) if (key) await press(session, `Key${key}`);
+    await session.runFor(SECOND / 2);
+};
+
+// When he presses SPACE, then the match does not kick off, and he is still picking the same players
+async function refused(number) {
+    const before = picked();
+    await press(session, "Space");
+    await session.runFor(2 * SECOND);
+    const still = all && !kickedOff() && count() === number && picked() === before;
+    check(`${number} will not kick off`, still, kickedOff() ? "it did" : `${count()} picked`);
+}
+await refused(1);
+await change(outfield.slice(0, 9));
+await refused(10);
+await change(outfield.slice(9, 11));
+await refused(12);
+
+// But eleven will
+await change(outfield.slice(10, 11));
+const eleven = count() === 11 && !kickedOff();
+await press(session, "Space");
+await session.runFor(2 * SECOND);
+check("eleven will", eleven && kickedOff());
 
 finish(session);
