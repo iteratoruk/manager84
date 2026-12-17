@@ -1,6 +1,6 @@
 // Outside the seal. Scenarios: The table after the opening day. The clubs are in the right order. The opening day again.
 import { check, finish, newMachine, press, switchOn } from "./bench.mjs";
-import { FRAME, fillDataBlock, leagueTable, playToResults, screen, typeProgram } from "./scoreboard.mjs";
+import { FRAME, TABLE, fillDataBlock, leagueTable, playToResults, screen, typeProgram } from "./scoreboard.mjs";
 
 const SECOND = 50 * FRAME;
 
@@ -43,7 +43,7 @@ const results = await playOpeningDay();
 check("he has seen all eleven results", results.length === 11, `${results.length} on the screen`);
 
 // And the screen tells him to press SPACE for the table
-check("the screen tells him to press SPACE for the table", says("PRESS SPACE FOR THE TABLE"));
+check("the screen tells him to press SPACE for the table", says(TABLE));
 
 // When he presses SPACE
 const rows = await seeTable();

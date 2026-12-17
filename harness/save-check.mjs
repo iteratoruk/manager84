@@ -1,6 +1,6 @@
 // Outside the seal. Scenarios: Miles saves the season. Miles carries on later. Miles changes his mind.
 import { check, finish, newMachine, press, switchOn } from "./bench.mjs";
-import { FRAME, KICK_OFF, LOAD, fillDataBlock, leagueTable, playToResults, screen, typeProgram } from "./scoreboard.mjs";
+import { FRAME, KICK_OFF, LOAD, NEXT, SAVE, fillDataBlock, leagueTable, playToResults, screen, typeProgram } from "./scoreboard.mjs";
 import { recordTape } from "./tape-recorder.mjs";
 
 const SECOND = 50 * FRAME;
@@ -16,7 +16,7 @@ async function waitUntil(session, seconds, isSo) {
     return isSo();
 }
 
-const atTable = (session) => leagueTable(session).length === CLUBS && says(session, "PRESS SPACE FOR THE NEXT SATURDAY");
+const atTable = (session) => leagueTable(session).length === CLUBS && says(session, NEXT);
 const atStart = (session) => says(session, KICK_OFF) && !says(session, "MINUTE");
 
 async function startGame() {
@@ -47,7 +47,7 @@ const left = leagueTable(first);
 check("he is looking at the table after two Saturdays", atTable(first) && left.every(({ played }) => played === 2));
 
 // And the screen tells him to press S to save the season
-check("the screen tells him to press S to save", atTable(first) && says(first, "PRESS S TO SAVE THE SEASON"));
+check("the screen tells him to press S to save", atTable(first) && says(first, SAVE));
 
 // Scenario: Miles changes his mind. Given he has pressed S, when he presses ESCAPE, then he is back with nothing lost
 const askedToRecord = () => waitUntil(first, 5, () => says(first, "RECORD then RETURN"));

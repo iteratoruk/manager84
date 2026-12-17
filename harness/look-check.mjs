@@ -1,6 +1,6 @@
-// Outside the seal. The look of a United programme. Scenarios: The cover. The match.
+// Outside the seal. The look of a United programme. Scenarios: The cover. The match. The results and the table.
 import { check, finish, newMachine, press, switchOn, type } from "./bench.mjs";
-import { FRAME, FRAMES_IN_A_MINUTE, KICK_OFF, LOAD, fillDataBlock, find, look, picture, typeProgram } from "./scoreboard.mjs";
+import { FRAME, FRAMES_IN_A_MINUTE, KICK_OFF, LOAD, fillDataBlock, find, look, picture, playToResults, typeProgram } from "./scoreboard.mjs";
 
 const SECOND = 50 * FRAME;
 
@@ -70,5 +70,34 @@ const [theirs, uniteds] = CLUBS.map((name) => goals.filter(({ club }) => club ==
 check("both clubs have scored", uniteds.length > 0 && theirs.length > 0, `United ${uniteds.length}, Watford ${theirs.length}`);
 check("each United goal has a red bar", uniteds.length > 0 && uniteds.every(({ line }) => isRed(line)));
 check("the other club's goals do not", theirs.length > 0 && theirs.every(({ line }) => line.every(({ paper }) => paper === "black")));
+
+// Scenario: The results and the table. Given Miles is looking at the results
+await type(session, "CLS");
+await session.type("RUN");
+await session.runFor(2 * SECOND);
+await press(session, "Space");
+await playToResults(session);
+const page = picture(session);
+
+// Then the page has a red heading that says what it is
+const results = find(page, "RESULTS");
+check("the results have a red heading in tall letters", onRed(results) && page.slice(0, 4).every(isRed), describe(results));
+
+// And United's line has a red bar behind it, and no other line has
+function unitedStandOut(lines, pattern, count) {
+    const clubs = lines.filter((line) => pattern.test(words(line)));
+    const red = clubs.filter(isRed);
+    const plain = clubs.filter((line) => line.every(({ paper }) => paper === "black"));
+    return clubs.length === count && red.length === 1 && words(red[0]).includes("MAN UTD") && plain.length === count - 1;
+}
+check("United's result has the only red bar", unitedStandOut(page, /^ *[A-Z ]+? +\d+ +[A-Z ]+? +\d+ *$/, 11));
+
+// Or at the table
+await press(session, "Space");
+await session.runFor(8 * SECOND);
+const table = picture(session);
+const heading = table.find((line) => /LEAGUE TABLE +P +W +D +L +F +A +PTS/.test(words(line)));
+check("the table has a red heading that says what it is", heading !== undefined && isRed(heading));
+check("United's line has the only red bar", unitedStandOut(table, /^ *\d+ +[A-Z ]+?(?: +\d+){7} *$/, 22));
 
 finish(session);

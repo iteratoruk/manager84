@@ -1,6 +1,6 @@
 // Outside the seal. Scenarios: The next Saturday. The table adds up.
 import { check, finish, newMachine, press, switchOn } from "./bench.mjs";
-import { FRAME, allResults, fillDataBlock, leagueTable, playToResults, screen, typeProgram } from "./scoreboard.mjs";
+import { FRAME, NEXT, allResults, fillDataBlock, leagueTable, playToResults, screen, typeProgram } from "./scoreboard.mjs";
 
 const SECOND = 50 * FRAME;
 const CLUBS = 22;
@@ -29,7 +29,7 @@ await session.runFor(8 * SECOND);
 check("he has seen the whole table", leagueTable(session).length === CLUBS, `${leagueTable(session).length} clubs`);
 
 // And the screen tells him to press SPACE for the next Saturday
-check("the screen tells him to press SPACE for the next Saturday", says("PRESS SPACE FOR THE NEXT SATURDAY"));
+check("the screen tells him to press SPACE for the next Saturday", says(NEXT));
 
 // When he presses SPACE, then he watches United play a different club
 await press(session, "Space");

@@ -7,6 +7,10 @@ const source = (name) => readFileSync(new URL(`../src/${name}`, import.meta.url)
 // What the opening screen tells Miles to press
 export const KICK_OFF = "SPACE Kick off";
 export const LOAD = "Load a season";
+// And what the results and the table tell him
+export const TABLE = "SPACE League table";
+export const SAVE = "Save the season";
+export const NEXT = "SPACE Next Saturday";
 
 export const FRAME = 40000;
 export const FRAMES_IN_A_MINUTE = 50 * 60;
