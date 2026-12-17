@@ -3,10 +3,12 @@ import { newMachine, switchOn, type } from "./bench.mjs";
 import { fillDataBlock, typeLoader, typeProgram } from "./scoreboard.mjs";
 import { recordTape } from "./tape-recorder.mjs";
 
-// He types the save, presses RECORD and RETURN, and waits for the prompt
-async function save(session, command) {
+// He types the save, presses RECORD and RETURN, and waits for the prompt. Gives back what the machine says.
+// jsbeeb saves at a quarter of the real speed, so a full 16K program needs about nine minutes.
+export async function save(session, command) {
     await type(session, command);
-    await type(session, "");
+    await session.type("");
+    return (await session.runUntilPrompt(600)).screenText;
 }
 
 export async function makeMasterTape() {

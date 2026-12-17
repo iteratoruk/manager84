@@ -1,5 +1,6 @@
 // Outside the seal. Scenario: Martin makes the master tape.
 import { check, finish, newMachine, switchOn, type } from "./bench.mjs";
+import { save } from "./master-tape.mjs";
 import { fillDataBlock, typeProgram } from "./scoreboard.mjs";
 import { recordTape } from "./tape-recorder.mjs";
 
@@ -13,12 +14,6 @@ const clubs = (session) => session.readMemory(CLUBS, CLUBS_LENGTH);
 const programLength = async (session) => Number((await type(session, "PRINT;TOP-PAGE")).match(/^\s*(\d+)\s*$/m)[1]);
 const program = async (session) => session.readMemory(PAGE, await programLength(session));
 const different = (before, after) => before.filter((byte, i) => byte !== after[i]).length + Math.abs(before.length - after.length);
-
-// He types the save, presses RECORD and RETURN, and waits for the prompt
-async function save(session, command) {
-    await type(session, command);
-    return type(session, "");
-}
 
 // Loading waits for ever if the file is not on the tape, so give up after three minutes. Says whether it loaded.
 async function load(session, command, name) {
