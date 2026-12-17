@@ -1,6 +1,6 @@
-// Outside the seal. Scenarios: Picking the team. Eleven, no more and no fewer.
-import { check, finish, newMachine, press, switchOn } from "./bench.mjs";
-import { FRAME, GOALKEEPER, fillDataBlock, find, picture, screen, team, typeProgram } from "./scoreboard.mjs";
+// Outside the seal. Scenarios: Picking the team. Eleven, no more and no fewer. The scorers.
+import { check, finish, newMachine, press, switchOn, type } from "./bench.mjs";
+import { FRAME, FRAMES_IN_A_MINUTE, GOALKEEPER, SQUAD, fillDataBlock, find, look, picture, screen, team, typeProgram } from "./scoreboard.mjs";
 
 const SECOND = 50 * FRAME;
 
@@ -82,5 +82,52 @@ const eleven = count() === 11 && !kickedOff();
 await press(session, "Space");
 await session.runFor(2 * SECOND);
 check("eleven will", eleven && kickedOff());
+
+// Scenario: The scorers. Given Miles has picked his eleven: three defenders, four in midfield and three forwards
+const MATCHES = 12;
+const ELEVEN = [
+    ...[GOALKEEPER, "ALBISTON", "MORAN", "HOGG"],
+    ...["MOSES", "ROBSON", "STRACHAN", "OLSEN"],
+    ...["STAPLETON", "WHITESIDE", "HUGHES"],
+];
+await press(session, "Escape");
+await session.runFor(SECOND);
+await type(session, "CLS");
+await session.type("RUN");
+await session.runFor(2 * SECOND);
+await press(session, "Space");
+await session.runFor(2 * SECOND);
+await change(team(session).filter(({ name }) => ELEVEN.includes(name)));
+check("he has picked his eleven", picked() === ELEVEN.join(", "), picked());
+
+// When United score. They play a club that never does, and Martin makes them score about five a match
+await press(session, "Escape");
+await session.runFor(SECOND);
+await type(session, "X=RND(-42)");
+const CLUBS = ["MAN UTD", "WATFORD"];
+const goals = [];
+for (let match = 0; match < MATCHES; match++) {
+    await session.type('PROCmatch("MAN UTD     ",90,"WATFORD     ",-40)');
+    await session.runFor(SECOND);
+    for (let frame = 0; frame < FRAMES_IN_A_MINUTE && !look(session, CLUBS)?.over; frame++) await session.runFor(FRAME);
+    await session.runFor(SECOND);
+    goals.push(...(look(session, CLUBS)?.goals ?? []));
+}
+
+// Then the goal has a player's name on it instead of MAN UTD
+const scorers = goals.map(({ scorer }) => scorer);
+const by = (names) => scorers.filter((scorer) => names.includes(scorer)).length;
+const named = scorers.length >= 40 && scorers.every((scorer) => SQUAD.includes(scorer));
+const tally = [...new Set(scorers)].map((scorer) => `${scorer} ${by([scorer])}`).join(", ");
+check("every goal has a player's name on it", named, tally);
+
+// And he is one of the eleven, and never Bailey
+check("he is one of the eleven", named && scorers.every((scorer) => ELEVEN.includes(scorer)));
+check("he is never Bailey", named && by([GOALKEEPER]) === 0);
+
+// Forwards score most often, then midfield, then defenders, man for man
+const [defender, midfielder, forward] = [ELEVEN.slice(1, 4), ELEVEN.slice(4, 8), ELEVEN.slice(8)].map((men) => by(men) / men.length);
+const each = [forward, midfielder, defender].map((share) => share.toFixed(1)).join(", ");
+check("forwards score most, then midfield, then defenders", named && forward > midfielder && midfielder > defender, `${each} goals each`);
 
 finish(session);

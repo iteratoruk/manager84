@@ -113,6 +113,14 @@ export async function kickOff(session) {
     await press(session, "Space");
 }
 
+// Martin types a team straight into the data block, for a match with no Saturday round it: Bailey and the next ten.
+export async function typeTeam(session) {
+    await type(session, "FOR I%=419 TO 434:I%?HIMEM=-(I%<430):NEXT");
+}
+
+// Whose goal it is: a goal with a player's name on it is United's
+export const clubOf = (scorer) => (SQUAD.includes(scorer) ? "MAN UTD" : scorer);
+
 // What the screen says: the clock or full time, each club's score, and a line for each goal.
 export function look(session, clubs) {
     const lines = screen(session);
@@ -127,8 +135,8 @@ export function look(session, clubs) {
         score: scores.map((score) => Number(score[1])),
         goals: lines
             .map((line) => /^ *(\d+) +([A-Z ]+?) *$/.exec(line))
-            .filter((goal) => goal && clubs.includes(goal[2]))
-            .map((goal) => ({ minute: Number(goal[1]), club: goal[2] })),
+            .filter((goal) => goal && clubs.includes(clubOf(goal[2])))
+            .map((goal) => ({ minute: Number(goal[1]), club: clubOf(goal[2]), scorer: goal[2] })),
     };
 }
 

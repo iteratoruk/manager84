@@ -1,6 +1,6 @@
 // Outside the seal. Scenarios: A goal goes up in the minute it is scored. The final score.
 import { check, finish, newMachine, switchOn, type } from "./bench.mjs";
-import { FRAME, FRAMES_IN_A_MINUTE, look, typeProgram } from "./scoreboard.mjs";
+import { FRAME, FRAMES_IN_A_MINUTE, fillDataBlock, look, typeProgram, typeTeam } from "./scoreboard.mjs";
 
 const CLUBS = ["MAN UTD", "LIVERPOOL"];
 
@@ -8,7 +8,9 @@ const session = await newMachine();
 
 // Given Manchester United are at home to Liverpool
 await switchOn(session);
+await fillDataBlock(session);
 await typeProgram(session);
+await typeTeam(session);
 await type(session, "X=RND(-42)");
 
 // When the clock reaches a minute in which a club scores
@@ -27,9 +29,9 @@ check("the minutes tick by one at a time", ticks.length > 1 && ticks.every((m, i
 
 const kickOff = { score: [0, 0], goals: [] };
 const goals = minutes.at(-1)?.goals ?? [];
-check("there is a goal to see", goals.length > 0, goals.map((goal) => `${goal.minute} ${goal.club}`).join(", "));
+check("there is a goal to see", goals.length > 0, goals.map((goal) => `${goal.minute} ${goal.scorer}`).join(", "));
 
-// Then Miles sees that minute and that club's name
+// Then Miles sees that minute and who scored
 const goesUp = minutes.every((seen, i) => {
     const before = minutes[i - 1] ?? kickOff;
     return seen.goals.slice(before.goals.length).every((goal) => goal.minute === seen.minute);
@@ -56,7 +58,9 @@ check("there is no sign of a goal before its minute", goals.length > 0 && noSign
 // When the clock reaches 90, then Miles sees that the match is over
 const final = looks.find((seen) => seen.over);
 check("full time comes after 90 minutes", Boolean(final) && ticks.at(-1) === 90, `last minute seen ${ticks.at(-1)}`);
-check("full time takes the place of the clock", final?.minute === null);
+// The tall letters change a half at a time, so he looks again when they have settled
+const settled = looks.at(-1);
+check("full time takes the place of the clock", settled?.over === true && settled.minute === null);
 
 // And each club's score is the number of its goals he has seen
 const tally = CLUBS.map((club) => goals.filter((goal) => goal.club === club).length);

@@ -1,6 +1,6 @@
 // Outside the seal. The look of a United programme. Scenarios: The cover. The match. The results and the table.
 import { check, finish, newMachine, press, switchOn, type } from "./bench.mjs";
-import { FRAME, FRAMES_IN_A_MINUTE, LOAD, PICK, fillDataBlock, find, isRed, kickOff, look, picture, playToResults, typeProgram } from "./scoreboard.mjs";
+import { FRAME, FRAMES_IN_A_MINUTE, LOAD, PICK, clubOf, fillDataBlock, find, isRed, kickOff, look, picture, playToResults, typeProgram, typeTeam } from "./scoreboard.mjs";
 
 const SECOND = 50 * FRAME;
 
@@ -36,7 +36,8 @@ for (const prompt of [PICK, LOAD]) {
 const CLUBS = ["WATFORD", "MAN UTD"];
 await press(session, "Escape");
 await session.runFor(SECOND);
-await type(session, "X=RND(-42)");
+await typeTeam(session);
+await type(session, "X=RND(-1983)");
 await session.type('PROCmatch("WATFORD     ",6,"MAN UTD     ",9)');
 const playing = async (isSo) => {
     for (let frame = 0; frame < FRAMES_IN_A_MINUTE && !isSo(look(session, CLUBS)); frame++) await session.runFor(FRAME);
@@ -62,7 +63,7 @@ check("the clubs and their scores are in tall letters below it", tall && scoreLi
 
 // And each United goal has a red bar behind it, and the other club's goals do not
 const goals = fullTime
-    .map((line, row) => ({ line, row, club: /^ *\d+ +([A-Z ]+?) *$/.exec(words(line))?.[1] }))
+    .map((line, row) => ({ line, row, club: clubOf(/^ *\d+ +([A-Z ]+?) *$/.exec(words(line))?.[1]) }))
     .filter(({ club, row }) => CLUBS.includes(club) && row > scoreLine + 1);
 const [theirs, uniteds] = CLUBS.map((name) => goals.filter(({ club }) => club === name));
 check("both clubs have scored", uniteds.length > 0 && theirs.length > 0, `United ${uniteds.length}, Watford ${theirs.length}`);

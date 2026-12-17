@@ -1,12 +1,14 @@
 // Outside the seal. One Beeb of several: plays a fixture over and over at its own pace and reports the final scores.
 import { parentPort, workerData } from "node:worker_threads";
 import { newMachine, switchOn, type } from "./bench.mjs";
-import { FRAME, FRAMES_IN_A_MINUTE, look, typeProgram } from "./scoreboard.mjs";
+import { FRAME, FRAMES_IN_A_MINUTE, fillDataBlock, look, typeProgram, typeTeam } from "./scoreboard.mjs";
 
 const { seed, times, home, away } = workerData;
 const session = await newMachine();
 await switchOn(session);
+await fillDataBlock(session);
 await typeProgram(session);
+await typeTeam(session);
 await type(session, `X=RND(-${seed})`);
 await type(session, "CLS");
 // The INKEY holds full time on the screen long enough to be seen.
