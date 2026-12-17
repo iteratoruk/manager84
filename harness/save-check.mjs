@@ -1,6 +1,6 @@
-// Outside the seal. Scenarios: Miles saves the season. Miles carries on later. Miles changes his mind.
+// Outside the seal. Scenarios: Miles saves the season. Miles carries on later. Miles changes his mind. The same team next week.
 import { check, finish, newMachine, press, switchOn } from "./bench.mjs";
-import { FRAME, LOAD, NEXT, PICK, SAVE, fillDataBlock, kickOff, leagueTable, playToResults, screen, typeProgram } from "./scoreboard.mjs";
+import { FRAME, LOAD, NEXT, PICK, SAVE, fillDataBlock, fillTeam, leagueTable, playToResults, screen, team, typeProgram } from "./scoreboard.mjs";
 import { recordTape } from "./tape-recorder.mjs";
 
 const SECOND = 50 * FRAME;
@@ -29,9 +29,19 @@ async function startGame() {
     return session;
 }
 
-// The team, a Saturday, and SPACE again for the table. Gives back the results.
-async function playSaturday(session) {
-    await kickOff(session);
+// Each time he picks the team: who was in when he came to it, and who was in when he had finished
+const picks = [];
+const whoIsIn = (session) => team(session).filter(({ picked }) => picked).map(({ name }) => name);
+
+// The team, a Saturday, and SPACE again for the table. Gives back the results. He may change his mind about some players.
+async function playSaturday(session, changes = []) {
+    await press(session, "Space");
+    await session.runFor(2 * SECOND);
+    const came = whoIsIn(session);
+    for (const { key } of team(session).filter(({ name }) => changes.includes(name))) await press(session, `Key${key}`);
+    await session.runFor(SECOND / 2);
+    picks.push({ came, left: whoIsIn(session) });
+    await fillTeam(session);
     const results = await playToResults(session);
     await press(session, "Space");
     await waitUntil(session, 10, () => atTable(session));
@@ -42,7 +52,8 @@ async function playSaturday(session) {
 // Given Miles is looking at the table after a Saturday: his second, so that the next is not the one after the opening day
 const first = await startGame();
 const openingDay = await playSaturday(first);
-await playSaturday(first);
+// Scenario: The same team next week. When he comes to pick the team for the second Saturday, he drops one man for another
+await playSaturday(first, ["ALBISTON", "HUGHES"]);
 const left = leagueTable(first);
 check("he is looking at the table after two Saturdays", atTable(first) && left.every(({ played }) => played === 2));
 
@@ -75,6 +86,13 @@ const goesOn = due.length === 11 && fixtures(due) !== fixtures(openingDay) && le
 check("he can go on to the next Saturday", asked && goesOn, `${due.length} results`);
 first.destroy();
 
+// Then last week's eleven are already in, and so is the change he made
+const [, secondWeek, thirdWeek] = picks;
+const names = (players) => players.join(", ");
+check("last week's eleven are already in", secondWeek.came.length === 11 && !secondWeek.came.includes("HUGHES"), names(secondWeek.came));
+const changed = secondWeek.left.length === 11 && secondWeek.left.includes("HUGHES") && !secondWeek.left.includes("ALBISTON");
+check("the week after, so is the man he brought in", changed && names(thirdWeek.came) === names(secondWeek.left), names(thirdWeek.came));
+
 // Scenario: Miles carries on later. Given he has switched the Beeb off and on and loaded the game again
 const second = await startGame();
 // And the screen tells him to press L to load a season
@@ -101,6 +119,10 @@ check("he sees the table as he left it", loaded && text(leagueTable(second)) ===
 // And the next Saturday is the one that was due, not the opening day
 const played = loaded ? await playSaturday(second) : [];
 check("the next Saturday is the one that was due", played.length === 11 && fixtures(played) === fixtures(due), fixtures(played.slice(0, 1)));
+
+// And his eleven are still in
+const reloaded = picks[3]?.came ?? [];
+check("his eleven are still in", changed && names(reloaded) === names(secondWeek.left), names(reloaded));
 
 // And its results are added to the table he loaded
 const before = new Map(left.map((row) => [row.club, row]));

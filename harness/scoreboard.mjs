@@ -107,6 +107,11 @@ export function team(session) {
 export async function kickOff(session) {
     await press(session, "Space");
     await session.runFor(2 * 50 * FRAME);
+    await fillTeam(session);
+}
+
+// He is already picking the team
+export async function fillTeam(session) {
     const players = team(session);
     const spaces = 11 - players.filter(({ picked }) => picked).length;
     for (const { key } of players.filter(({ key, picked }) => key && !picked).slice(0, spaces)) await press(session, `Key${key}`);
