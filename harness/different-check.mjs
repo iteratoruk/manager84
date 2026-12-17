@@ -1,10 +1,10 @@
 // Outside the seal. Scenario: A different Saturday.
 import { check, finish, newMachine, press, switchOn, type } from "./bench.mjs";
-import { FRAME, FRAMES_IN_A_MINUTE, allResults, fillDataBlock, look, screen, typeProgram } from "./scoreboard.mjs";
+import { FRAME, FRAMES_IN_A_MINUTE, KICK_OFF, allResults, fillDataBlock, look, screen, typeProgram } from "./scoreboard.mjs";
 
 const UNITED = ["MAN UTD", "WATFORD"];
 const SECOND = 50;
-const saysPressSpace = (session) => screen(session).some((line) => line.includes("PRESS SPACE TO KICK OFF"));
+const saysPressSpace = (session) => screen(session).some((line) => line.includes(KICK_OFF));
 
 // Miles switches the Beeb on and plays the opening day. He never chooses the random numbers himself.
 async function playOpeningDay(framesBeforeKickOff) {

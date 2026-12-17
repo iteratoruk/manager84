@@ -32,6 +32,7 @@ node harness/table-check.mjs  # the league table agrees with the results page
 node harness/next-check.mjs   # the Saturday after the opening day
 node harness/final-check.mjs  # a season's fixtures and the final table; makes up the first 40 Saturdays to save time
 node harness/save-check.mjs   # saves a season to cassette, and carries on with it on a fresh Beeb
+node harness/look-check.mjs   # colours and tall letters: the look of a United programme
 node harness/ratings-check.mjs # plays 100 matches on ten Beebs at once; takes about two minutes
 node harness/source-check.mjs  # src/ is what the machine lists; prints each program's size in bytes
 node harness/list.mjs src/match.bas  # after editing a program: replace the file with the machine's listing
@@ -50,6 +51,7 @@ The seal in FOUNDING.md divides the repository. Inside it is `src/`: BBC BASIC I
 - `runFor(n)` counts CPU cycles at 2 MHz. A program that has not finished within `n` looks like missing output.
 - Seed with a negative argument, such as `X=RND(-42)`, to make a run repeatable. That works for a procedure called directly. The whole game takes its own seed from the clock at kick-off.
 - `src/clubs.bas` fills the data block at `&5C00` (FOUNDING.md section 5). Type it in and `RUN` it, then `NEW`, before `src/match.bas`; `fillDataBlock` in `harness/scoreboard.mjs` does this. On the master tape `src/loader.bas` loads the block instead. `MODE` puts HIMEM back to `&7C00`, so set HIMEM again after it.
+- `screen` in `harness/scoreboard.mjs` reads words and shows colour codes as spaces. `picture` and `find` in the same file read colours and tall letters.
 - `HIMEM-TOP` gives bytes free after the program text. It does not count variables already allocated above TOP.
 - jsbeeb does not record tapes, so a `*SAVE` is lost unless `recordTape(session)` from `harness/tape-recorder.mjs` is called first. Pass its `uef()` to `session.loadTape(name, data)` to play the recording back. One recording can hold several saves.
 - Do not time saves: jsbeeb sends to the cassette at the wrong speed. That is the serial line only. Processor timings are cycle-accurate and are good evidence.

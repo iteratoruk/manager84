@@ -19,7 +19,7 @@ const different = (before, after) => before.filter((byte, i) => byte !== after[i
 async function load(session, command, name) {
     session.drainOutput();
     await session.type(command);
-    const finished = new RegExp(`${name} +\\d\\d [0-9A-F]{4}\\s+>`);
+    const finished = new RegExp(`${name} +[0-9A-F]{2} [0-9A-F]{4}\\s+>`);
     let seen = "";
     for (let waited = 0; waited < 180 && !finished.test(seen); waited++) {
         await session.runFor(SECOND);
@@ -45,7 +45,7 @@ await typeProgram(martins);
 const programBefore = await program(martins);
 const savedProgram = await save(martins, 'SAVE "SATURDAY"');
 const lengthInHex = programBefore.length.toString(16).toUpperCase().padStart(4, "0");
-check("the machine says it saved the program", new RegExp(`SATURDAY +\\d\\d ${lengthInHex}`).test(savedProgram), `${programBefore.length} bytes`);
+check("the machine says it saved the program", new RegExp(`SATURDAY +[0-9A-F]{2} ${lengthInHex}`).test(savedProgram), `${programBefore.length} bytes`);
 
 let tape = null;
 let fault = "";

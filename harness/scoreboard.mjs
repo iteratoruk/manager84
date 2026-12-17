@@ -4,6 +4,10 @@ import { press, type, typeIn } from "./bench.mjs";
 
 const source = (name) => readFileSync(new URL(`../src/${name}`, import.meta.url), "ascii");
 
+// What the opening screen tells Miles to press
+export const KICK_OFF = "SPACE Kick off";
+export const LOAD = "Load a season";
+
 export const FRAME = 40000;
 export const FRAMES_IN_A_MINUTE = 50 * 60;
 
@@ -33,6 +37,47 @@ export function screen(session) {
             return byte > 31 && byte < 127 ? String.fromCharCode(byte) : " ";
         }).join(""),
     );
+}
+
+const COLOURS = ["black", "red", "green", "yellow", "blue", "magenta", "cyan", "white"];
+
+// The 25 lines as Miles sees them now, in colour. Each character has its ink and its paper, and is tall if it is the top
+// half of a double-height letter whose bottom half is on the line below.
+export function picture(session) {
+    const [low, high] = session.readMemory(0x350, 2);
+    const top = (high << 8) + low - 0x7c00;
+    const memory = session.readMemory(0x7c00, 1024);
+    const code = (row, column) => memory[(top + row * 40 + column) % 1024] & 0x7f;
+    const lines = Array.from({ length: 25 }, (_, row) => {
+        let [ink, paper, double] = ["white", "black", false];
+        return Array.from({ length: 40 }, (_, column) => {
+            const byte = code(row, column);
+            if (byte === 0x1c) paper = "black";
+            if (byte === 0x1d) paper = ink;
+            if (byte === 0x0c) double = false;
+            const seen = { character: byte > 31 && byte < 127 ? String.fromCharCode(byte) : " ", ink, paper, double };
+            if (byte > 0 && byte < 8) ink = COLOURS[byte];
+            if (byte === 0x0d) double = true;
+            return seen;
+        });
+    });
+    return lines.map((line, row) =>
+        line.map(({ double, ...seen }, column) => {
+            const below = lines[row + 1]?.[column];
+            return { ...seen, tall: double && below?.double === true && below.character === seen.character };
+        }),
+    );
+}
+
+// Where the words are in the picture: the line they are on, and how they look. Undefined if they are not there.
+export function find(lines, words) {
+    for (const [row, line] of lines.entries()) {
+        const column = line.map(({ character }) => character).join("").indexOf(words);
+        if (column < 0) continue;
+        const letters = line.slice(column, column + words.length).filter(({ character }) => character !== " ");
+        const all = (key) => (letters.every((letter) => letter[key] === letters[0][key]) ? letters[0][key] : undefined);
+        return { row, ink: all("ink"), paper: all("paper"), tall: all("tall") };
+    }
 }
 
 // What the screen says: the clock or full time, each club's score, and a line for each goal.

@@ -1,7 +1,7 @@
 // Outside the seal. Scenario: Miles plays the tape.
 import { check, finish, newMachine, press, switchOn } from "./bench.mjs";
 import { makeMasterTape } from "./master-tape.mjs";
-import { FRAME, FRAMES_IN_A_MINUTE, allResults, look, screen } from "./scoreboard.mjs";
+import { FRAME, KICK_OFF, FRAMES_IN_A_MINUTE, allResults, look, screen } from "./scoreboard.mjs";
 
 const UNITED = ["MAN UTD", "WATFORD"];
 const SECOND = 50 * FRAME;
@@ -12,7 +12,7 @@ const session = await newMachine();
 await switchOn(session);
 await session.loadTape("master.uef", tape);
 
-const ready = () => screen(session).some((line) => line.includes("PRESS SPACE TO KICK OFF"));
+const ready = () => screen(session).some((line) => line.includes(KICK_OFF));
 const started = () => look(session, UNITED) !== null;
 const onScreen = () =>
     screen(session)
@@ -28,7 +28,7 @@ for (; seconds < 180 && !ready() && !started(); seconds++) {
     else await session.runFor(SECOND);
 }
 
-// Then the game says PRESS SPACE TO KICK OFF, with nothing more to type
+// Then the game tells him to press SPACE to kick off, with nothing more to type
 const loaded = ready();
 check("the game loads and tells him to press SPACE", loaded, loaded ? "" : onScreen());
 

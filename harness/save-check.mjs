@@ -1,6 +1,6 @@
 // Outside the seal. Scenarios: Miles saves the season. Miles carries on later. Miles changes his mind.
 import { check, finish, newMachine, press, switchOn } from "./bench.mjs";
-import { FRAME, fillDataBlock, leagueTable, playToResults, screen, typeProgram } from "./scoreboard.mjs";
+import { FRAME, KICK_OFF, LOAD, fillDataBlock, leagueTable, playToResults, screen, typeProgram } from "./scoreboard.mjs";
 import { recordTape } from "./tape-recorder.mjs";
 
 const SECOND = 50 * FRAME;
@@ -17,7 +17,7 @@ async function waitUntil(session, seconds, isSo) {
 }
 
 const atTable = (session) => leagueTable(session).length === CLUBS && says(session, "PRESS SPACE FOR THE NEXT SATURDAY");
-const atStart = (session) => says(session, "PRESS SPACE TO KICK OFF") && !says(session, "MINUTE");
+const atStart = (session) => says(session, KICK_OFF) && !says(session, "MINUTE");
 
 async function startGame() {
     const session = await newMachine();
@@ -78,7 +78,7 @@ first.destroy();
 // Scenario: Miles carries on later. Given he has switched the Beeb off and on and loaded the game again
 const second = await startGame();
 // And the screen tells him to press L to load a season
-check("the screen tells him to press L to load", atStart(second) && says(second, "PRESS L TO LOAD A SEASON"));
+check("the screen tells him to press L to load", atStart(second) && says(second, LOAD));
 
 // Scenario: Miles changes his mind. He presses L with no cassette in, and then ESCAPE
 const searching = () => waitUntil(second, 5, () => says(second, "Searching"));
@@ -87,7 +87,7 @@ const searched = await searching();
 await second.runFor(5 * SECOND);
 if (searched) await press(second, "Escape");
 const restarted = await waitUntil(second, 10, () => atStart(second));
-check("ESCAPE instead of loading takes him back to the start", searched && restarted && says(second, "PRESS L TO LOAD A SEASON"));
+check("ESCAPE instead of loading takes him back to the start", searched && restarted && says(second, LOAD));
 
 // When he presses L and plays his cassette
 await second.loadTape("season.uef", tape);
