@@ -86,8 +86,8 @@ await press(second, "KeyL");
 const searched = await searching();
 await second.runFor(5 * SECOND);
 if (searched) await press(second, "Escape");
-const restarted = await waitUntil(second, 10, () => atStart(second));
-check("ESCAPE instead of loading takes him back to the start", searched && restarted && says(second, LOAD));
+const restarted = await waitUntil(second, 10, () => atStart(second) && says(second, LOAD));
+check("ESCAPE instead of loading takes him back to the start", searched && restarted);
 
 // When he presses L and plays his cassette
 await second.loadTape("season.uef", tape);

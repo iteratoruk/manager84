@@ -4,7 +4,7 @@
    40 ON ERROR OFF
    50 CLS
    60 FOR I%=308 TO 417:I%?HIMEM=0:NEXT
-   70 FOR I%=0 TO 12:PRINT CHR$129;CHR$157;CHR$135:NEXT
+   70 PROCred(12)
    80 PROCtall(3,"  FIRST DIVISION")
    90 PROCtall(6,CHR$131+" SEASON 1984-85")
   100 PRINT TAB(6,10);"Old Trafford, 3 o'clock"
@@ -57,82 +57,88 @@
   570 REPEAT UNTIL GET=32
   580 ENDPROC
   590 DEF PROCmatch(H$,H%,V$,V%)
-  600 CLS
+  600 CLS:PROCred(3)
   610 PROCkickoff
-  620 R%=4
-  630 PROCscore(2)
+  620 R%=10
+  630 PROCtall(6,FNscore)
   640 FOR M%=1 TO 90
   650 T%=TIME
-  660 PRINT TAB(0,0);"MINUTE ";M%
+  660 PROCtall(1,"  MINUTE "+STR$(M%))
   670 IF FNscored(H%) A%=A%+1:PROCgoal(H$)
   680 IF FNscored(V%) B%=B%+1:PROCgoal(V$)
   690 REPEAT UNTIL TIME>=T%+50
   700 NEXT
-  710 PRINT TAB(0,0);"FULL TIME"
+  710 PROCtall(1,"  FULL TIME")
   720 ENDPROC
   730 DEF PROCkickoff
   740 A%=0:B%=0:K%=30*(H%+V%)
   750 ENDPROC
   760 DEF FNscored(N%)=RND(K%)<=N%
   770 DEF PROCgoal(C$)
-  780 PRINT TAB(0,R%);M%;" ";C$
-  790 R%=R%+1
-  800 PROCscore(2)
-  810 ENDPROC
-  820 DEF PROCscore(Y%)
-  830 PRINT TAB(0,Y%);H$;" ";A%;" ";V$;" ";B%
-  840 ENDPROC
-  850 DEF PROCfixture(F%)
-  860 X%=FNclub(F%,0):Y%=FNclub(F%,1)
-  870 P%=HIMEM+13*X%:H$=FNname:H%=P%?12
-  880 P%=HIMEM+13*Y%:V$=FNname:V%=P%?12
-  890 ENDPROC
-  900 DEF FNclub(F%,T%)
-  910 IF F%=0 T%=T%+S% ELSE T%=T%+F%-(S%>20)
-  920 IF T% AND 1 F%=21-F%
-  930 IF F%>0 F%=1+(F%+20-S% MOD 21) MOD 21
-  940 F%=(F% AND 1)+21-ABS(21-2*F%)
-  950 =F%?(HIMEM+286)
-  960 DEF FNname
-  970 LOCAL I%,N$
-  980 FOR I%=0 TO 11:N$=N$+CHR$(P%?I%):NEXT
-  990 =N$
- 1000 DEF PROCresult
- 1010 R%=0
- 1020 FOR G%=0 TO 10:R%=R%-(FNclub(G%,0)<X%):NEXT
- 1030 PROCscore(R%)
- 1040 PROCtotal(X%,A%,B%)
- 1050 PROCtotal(Y%,B%,A%)
- 1060 ENDPROC
- 1070 DEF PROCtotal(C%,G%,L%)
- 1080 LOCAL I%,T%
- 1090 T%=HIMEM+308+5*C%
- 1100 I%=1-SGN(G%-L%)
- 1110 T%?I%=T%?I%+1
- 1120 T%?3=T%?3+G%
- 1130 T%?4=T%?4+L%
- 1140 ENDPROC
- 1150 DEF PROCtable
- 1160 CLS
- 1170 PRINT TAB(18);"P  W  D  L  F  A PTS"
- 1180 FOR C%=0 TO 21
- 1190 T%=HIMEM+308+5*C%
- 1200 K%(C%)=((3*?T%+T%?1)*256+128+T%?3-T%?4)*256+T%?3
- 1210 NEXT
- 1220 @%=&903
- 1230 FOR R%=1 TO 22
- 1240 J%=0
- 1250 FOR C%=1 TO 21
- 1260 IF K%(C%)>K%(J%) J%=C%
- 1270 NEXT
- 1280 K%(J%)=-1
- 1290 P%=HIMEM+13*J%:T%=HIMEM+308+5*J%
- 1300 W%=?T%:D%=T%?1:L%=T%?2
- 1310 IF R%=1 N$=FNname
- 1320 PRINT R% " " FNname W%+D%+L% W% D% L% T%?3 T%?4 3*W%+D%
- 1330 NEXT
- 1340 @%=&90A
- 1350 ENDPROC
- 1360 DEF PROCtall(Y%,T$)
- 1370 PRINT TAB(3,Y%);CHR$141;T$;TAB(3,Y%+1);CHR$141;T$
- 1380 ENDPROC
+  780 IF LEFT$(C$,7)="MAN UTD" PRINT TAB(0,R%);FNred
+  790 PRINT TAB(4-(M%<10),R%);M%;" ";C$
+  800 R%=R%+1
+  810 PROCtall(6,FNscore)
+  820 ENDPROC
+  830 DEF PROCscore(Y%)
+  840 PRINT TAB(0,Y%);FNscore
+  850 ENDPROC
+  860 DEF PROCfixture(F%)
+  870 X%=FNclub(F%,0):Y%=FNclub(F%,1)
+  880 P%=HIMEM+13*X%:H$=FNname:H%=P%?12
+  890 P%=HIMEM+13*Y%:V$=FNname:V%=P%?12
+  900 ENDPROC
+  910 DEF FNclub(F%,T%)
+  920 IF F%=0 T%=T%+S% ELSE T%=T%+F%-(S%>20)
+  930 IF T% AND 1 F%=21-F%
+  940 IF F%>0 F%=1+(F%+20-S% MOD 21) MOD 21
+  950 F%=(F% AND 1)+21-ABS(21-2*F%)
+  960 =F%?(HIMEM+286)
+  970 DEF FNname
+  980 LOCAL I%,N$
+  990 FOR I%=0 TO 11:N$=N$+CHR$(P%?I%):NEXT
+ 1000 =N$
+ 1010 DEF PROCresult
+ 1020 R%=0
+ 1030 FOR G%=0 TO 10:R%=R%-(FNclub(G%,0)<X%):NEXT
+ 1040 PROCscore(R%)
+ 1050 PROCtotal(X%,A%,B%)
+ 1060 PROCtotal(Y%,B%,A%)
+ 1070 ENDPROC
+ 1080 DEF PROCtotal(C%,G%,L%)
+ 1090 LOCAL I%,T%
+ 1100 T%=HIMEM+308+5*C%
+ 1110 I%=1-SGN(G%-L%)
+ 1120 T%?I%=T%?I%+1
+ 1130 T%?3=T%?3+G%
+ 1140 T%?4=T%?4+L%
+ 1150 ENDPROC
+ 1160 DEF PROCtable
+ 1170 CLS
+ 1180 PRINT TAB(18);"P  W  D  L  F  A PTS"
+ 1190 FOR C%=0 TO 21
+ 1200 T%=HIMEM+308+5*C%
+ 1210 K%(C%)=((3*?T%+T%?1)*256+128+T%?3-T%?4)*256+T%?3
+ 1220 NEXT
+ 1230 @%=&903
+ 1240 FOR R%=1 TO 22
+ 1250 J%=0
+ 1260 FOR C%=1 TO 21
+ 1270 IF K%(C%)>K%(J%) J%=C%
+ 1280 NEXT
+ 1290 K%(J%)=-1
+ 1300 P%=HIMEM+13*J%:T%=HIMEM+308+5*J%
+ 1310 W%=?T%:D%=T%?1:L%=T%?2
+ 1320 IF R%=1 N$=FNname
+ 1330 PRINT R% " " FNname W%+D%+L% W% D% L% T%?3 T%?4 3*W%+D%
+ 1340 NEXT
+ 1350 @%=&90A
+ 1360 ENDPROC
+ 1370 DEF PROCtall(Y%,T$)
+ 1380 PRINT TAB(3,Y%);CHR$141;T$;TAB(3,Y%+1);CHR$141;T$
+ 1390 ENDPROC
+ 1400 DEF FNscore=H$+CHR$131+STR$(A%)+CHR$135+V$+CHR$131+STR$(B%)
+ 1410 DEF FNred=CHR$129+CHR$157+CHR$135
+ 1420 DEF PROCred(N%)
+ 1430 FOR I%=0 TO N%:PRINT FNred:NEXT
+ 1440 ENDPROC

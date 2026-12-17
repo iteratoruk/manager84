@@ -1,6 +1,6 @@
-// Outside the seal. The look of a United programme. Scenario: The cover.
-import { check, finish, newMachine, switchOn } from "./bench.mjs";
-import { FRAME, KICK_OFF, LOAD, fillDataBlock, find, picture, typeProgram } from "./scoreboard.mjs";
+// Outside the seal. The look of a United programme. Scenarios: The cover. The match.
+import { check, finish, newMachine, press, switchOn, type } from "./bench.mjs";
+import { FRAME, FRAMES_IN_A_MINUTE, KICK_OFF, LOAD, fillDataBlock, find, look, picture, typeProgram } from "./scoreboard.mjs";
 
 const SECOND = 50 * FRAME;
 
@@ -33,5 +33,42 @@ for (const prompt of [KICK_OFF, LOAD]) {
     const seen = find(cover, prompt);
     check(`${prompt} is under it`, seen?.paper === "black" && seen.row > redLines, describe(seen));
 }
+
+// Scenario: The match. Given Miles is watching a match. United are away, and both clubs score
+const CLUBS = ["WATFORD", "MAN UTD"];
+await press(session, "Escape");
+await session.runFor(SECOND);
+await type(session, "X=RND(-42)");
+await session.type('PROCmatch("WATFORD     ",6,"MAN UTD     ",9)');
+const playing = async (isSo) => {
+    for (let frame = 0; frame < FRAMES_IN_A_MINUTE && !isSo(look(session, CLUBS)); frame++) await session.runFor(FRAME);
+    await session.runFor(5 * FRAME);
+    return picture(session);
+};
+const onRed = (seen) => seen?.paper === "red" && seen.tall === true;
+
+// Then the clock is in tall letters on a red heading
+const halfTime = await playing((match) => match?.minute >= 45);
+const clock = find(halfTime, "MINUTE 4");
+check("the clock is in tall letters on red", onRed(clock), describe(clock));
+check("the red goes right across the top", halfTime.slice(0, 4).every(isRed));
+const fullTime = await playing((match) => match?.over);
+const whistle = find(fullTime, "FULL TIME");
+check("so is FULL TIME", onRed(whistle), describe(whistle));
+
+// And the two clubs and their scores are in tall letters below it
+const words = (line) => line.map(({ character }) => character).join("");
+const scoreLine = fullTime.findIndex((line) => /WATFORD +\d+ +MAN UTD +\d+/.test(words(line)));
+const tall = scoreLine >= 0 && fullTime[scoreLine].every(({ character, tall }) => character === " " || tall);
+check("the clubs and their scores are in tall letters below it", tall && scoreLine > 3, scoreLine < 0 ? "not there" : `line ${scoreLine}`);
+
+// And each United goal has a red bar behind it, and the other club's goals do not
+const goals = fullTime
+    .map((line, row) => ({ line, row, club: /^ *\d+ +([A-Z ]+?) *$/.exec(words(line))?.[1] }))
+    .filter(({ club, row }) => CLUBS.includes(club) && row > scoreLine + 1);
+const [theirs, uniteds] = CLUBS.map((name) => goals.filter(({ club }) => club === name));
+check("both clubs have scored", uniteds.length > 0 && theirs.length > 0, `United ${uniteds.length}, Watford ${theirs.length}`);
+check("each United goal has a red bar", uniteds.length > 0 && uniteds.every(({ line }) => isRed(line)));
+check("the other club's goals do not", theirs.length > 0 && theirs.every(({ line }) => line.every(({ paper }) => paper === "black")));
 
 finish(session);
