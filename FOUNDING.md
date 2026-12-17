@@ -61,7 +61,7 @@ Opening split **[proposed]**:
 | Headroom (variables, stack) | 3,584 |
 | **Total** | **28,160** |
 
-**[settled]** The data block is 8,192 bytes at `&5C00`, and the program brings HIMEM down to it. It starts with the 22 clubs in the order of section 7, 13 bytes each: a 12-character name padded with spaces, then the rating. At byte 286 are the club numbers of the day's eleven fixtures, home then away, with United's first. `src/clubs.bas` fills the block and does not ship. The other two lines of the split are still **[proposed]**.
+**[settled]** The data block is 8,192 bytes at `&5C00`, and the program brings HIMEM down to it. It starts with the 22 clubs in the order of section 7, 13 bytes each: a 12-character name padded with spaces, then the rating. At byte 286 are the club numbers of the day's eleven fixtures, home then away, with United's first. At byte 308 are the running totals, five bytes a club in the same order: won, drawn, lost, goals for, goals against. `src/clubs.bas` fills the clubs and the fixtures and does not ship. The other two lines of the split are still **[proposed]**.
 
 House rules **[proposed]**:
 
@@ -167,4 +167,7 @@ Scenario: Miles plays the tape
 - How ratings count. **[settled]** The two clubs share the goals in proportion to their ratings, so a 9 and a 7 share them 9 to 7. In each minute a club's chance is its rating out of 30 times the two ratings added together. Martin can explain it.
 - The first Saturday. **[settled]** The real opening day, 25 August 1984: Man Utd v Watford, Arsenal v Chelsea, Aston Villa v Coventry, Everton v Spurs, Leicester v Newcastle, Luton v Stoke, Norwich v Liverpool, QPR v West Brom, Sheff Wed v Nottm Forest, Sunderland v Southampton, West Ham v Ipswich. United's match is watched first, then the other ten results come in. The results are listed in alphabetical order by home team, with United's in its place.
 - Kick-off. **[settled]** The game says `PRESS SPACE TO KICK OFF` and waits. The moment Miles presses it, read from the Beeb's clock, seeds the random numbers, so each Saturday is different. Without it every switch-on gave the same eleven results.
+- What the game remembers. **[settled]** Running totals for each club, and not every result. Miles wanted every result. Martin overruled him, because they would never then fit in picking the team, and Miles is attached to picking the team. Played, points and goal difference are worked out from the totals.
+- The order of the league table. **[settled]** Points, three for a win and one for a draw, then goal difference, then goals scored. Clubs still level are in alphabetical order.
+- What comes after the first Saturday. **[settled]** First, seeing the league table after a round of fixtures. Second, playing on through a season. A period look for the screens, and picking the team so that Miles can be sure of Robson, come later.
 - Club names. **[settled]** As fans say them, at most 12 characters, spelled as in the line above. Full names do not fit a result on one 40-column line.
