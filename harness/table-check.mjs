@@ -1,41 +1,25 @@
 // Outside the seal. Scenarios: The table after the opening day. The clubs are in the right order. The opening day again.
 import { check, finish, newMachine, press, switchOn } from "./bench.mjs";
-import { FRAME, FRAMES_IN_A_MINUTE, allResults, fillDataBlock, look, screen, typeProgram } from "./scoreboard.mjs";
+import { FRAME, fillDataBlock, leagueTable, playToResults, screen, typeProgram } from "./scoreboard.mjs";
 
-const UNITED = ["MAN UTD", "WATFORD"];
 const SECOND = 50 * FRAME;
 
 const session = await newMachine();
 const says = (words) => screen(session).some((line) => line.includes(words));
-// The table on the screen now: a position, a club and seven numbers on each line.
-const table = () =>
-    screen(session)
-        .map((line) => /^ *(\d+) +([A-Z ]+?)((?: +\d+){7}) *$/.exec(line))
-        .filter(Boolean)
-        .map(([, position, club, numbers]) => {
-            const [played, won, drawn, lost, goalsFor, against, points] = numbers.trim().split(/ +/).map(Number);
-            return { position: Number(position), club, played, won, drawn, lost, goalsFor, against, points };
-        });
 
 // Miles types RUN and plays until all the results are in. Gives back the results.
 async function playOpeningDay() {
     await session.type("RUN");
     await session.runFor(SECOND);
     await press(session, "Space");
-    for (let frame = 0; frame < FRAMES_IN_A_MINUTE && !look(session, UNITED)?.over; frame++) await session.runFor(FRAME);
-    await press(session, "Space");
-    // He is impatient, and presses SPACE while they come in. The Beeb forgets it.
-    await session.runFor(5 * SECOND);
-    await press(session, "Space");
-    await session.runFor(15 * SECOND);
-    return allResults(session);
+    return playToResults(session);
 }
 
 // He presses SPACE for the table. Gives back its lines.
 async function seeTable() {
     await press(session, "Space");
     await session.runFor(10 * SECOND);
-    return table();
+    return leagueTable(session);
 }
 
 // The clubs whose wins, draws, defeats or goals are not what the results say
@@ -97,7 +81,8 @@ for (const [i, [rule, compare]] of RULES.entries()) {
 }
 check("they are numbered from 1 to 22", rows.length === 22 && rows.every(({ position }, i) => position === i + 1));
 
-// Scenario: The opening day again. Given Miles has seen the table, when he types RUN and plays the opening day again
+// Scenario: The opening day again. Given Miles has seen the table, when he presses ESCAPE, types RUN and plays it again
+await press(session, "Escape");
 const resultsAgain = await playOpeningDay();
 const rowsAgain = await seeTable();
 

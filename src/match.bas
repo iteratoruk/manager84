@@ -6,89 +6,105 @@
    60 *FX15,1
    70 REPEAT UNTIL GET=32
    80 S%=RND(-TIME)
-   90 PROCfixture(0)
-  100 PROCmatch(H$,H%,V$,V%)
-  110 *FX15,1
-  120 REPEAT UNTIL GET=32
-  130 CLS:PROCscore(5):PROCrecord(0)
-  140 FOR F%=1 TO 10
-  150 PROCfixture(F%)
-  160 PROCkickoff
-  170 FOR M%=1 TO 90
-  180 IF FNscored(H%) A%=A%+1
-  190 IF FNscored(V%) B%=B%+1
-  200 NEXT
-  210 PROCscore(F%+(F%<6)):PROCrecord(F%)
-  220 NEXT
-  230 PRINT '"PRESS SPACE FOR THE TABLE"
-  240 *FX15,1
-  250 REPEAT UNTIL GET=32
-  260 PROCtable
-  270 END
-  280 DEF PROCmatch(H$,H%,V$,V%)
-  290 CLS
-  300 PROCkickoff
-  310 R%=4
-  320 PROCscore(2)
-  330 FOR M%=1 TO 90
-  340 T%=TIME
-  350 PRINT TAB(0,0);"MINUTE ";M%
-  360 IF FNscored(H%) A%=A%+1:PROCgoal(H$)
-  370 IF FNscored(V%) B%=B%+1:PROCgoal(V$)
-  380 REPEAT UNTIL TIME>=T%+50
-  390 NEXT
-  400 PRINT TAB(0,0);"FULL TIME"
-  410 ENDPROC
-  420 DEF PROCkickoff
-  430 A%=0:B%=0:K%=30*(H%+V%)
-  440 ENDPROC
-  450 DEF FNscored(N%)=RND(K%)<=N%
-  460 DEF PROCgoal(C$)
-  470 PRINT TAB(0,R%);M%;" ";C$
-  480 R%=R%+1
-  490 PROCscore(2)
-  500 ENDPROC
-  510 DEF PROCscore(Y%)
-  520 PRINT TAB(0,Y%);H$;" ";A%;" ";V$;" ";B%
-  530 ENDPROC
-  540 DEF PROCfixture(F%)
-  550 P%=FNclub(F%*2):H$=FNname:H%=P%?12
-  560 P%=FNclub(F%*2+1):V$=FNname:V%=P%?12
+   90 S%=0
+  100 REPEAT
+  110 PROCfixture(0)
+  120 PROCmatch(H$,H%,V$,V%)
+  130 *FX15,1
+  140 REPEAT UNTIL GET=32
+  150 CLS
+  160 PROCresult
+  170 FOR F%=1 TO 10
+  180 PROCfixture(F%)
+  190 PROCkickoff
+  200 FOR M%=1 TO 90
+  210 IF FNscored(H%) A%=A%+1
+  220 IF FNscored(V%) B%=B%+1
+  230 NEXT
+  240 PROCresult
+  250 NEXT
+  260 PRINT TAB(0,12);"PRESS SPACE FOR THE TABLE"
+  270 *FX15,1
+  280 REPEAT UNTIL GET=32
+  290 PROCtable
+  300 PRINT TAB(0,24);"PRESS SPACE FOR THE NEXT SATURDAY";
+  310 *FX15,1
+  320 REPEAT UNTIL GET=32
+  330 S%=S%+1
+  340 UNTIL FALSE
+  350 DEF PROCmatch(H$,H%,V$,V%)
+  360 CLS
+  370 PROCkickoff
+  380 R%=4
+  390 PROCscore(2)
+  400 FOR M%=1 TO 90
+  410 T%=TIME
+  420 PRINT TAB(0,0);"MINUTE ";M%
+  430 IF FNscored(H%) A%=A%+1:PROCgoal(H$)
+  440 IF FNscored(V%) B%=B%+1:PROCgoal(V$)
+  450 REPEAT UNTIL TIME>=T%+50
+  460 NEXT
+  470 PRINT TAB(0,0);"FULL TIME"
+  480 ENDPROC
+  490 DEF PROCkickoff
+  500 A%=0:B%=0:K%=30*(H%+V%)
+  510 ENDPROC
+  520 DEF FNscored(N%)=RND(K%)<=N%
+  530 DEF PROCgoal(C$)
+  540 PRINT TAB(0,R%);M%;" ";C$
+  550 R%=R%+1
+  560 PROCscore(2)
   570 ENDPROC
-  580 DEF FNclub(I%)=HIMEM+13*I%?(HIMEM+286)
-  590 DEF FNname
-  600 LOCAL I%,N$
-  610 FOR I%=0 TO 11:N$=N$+CHR$(P%?I%):NEXT
-  620 =N$
-  630 DEF PROCrecord(F%)
-  640 PROCtotal(F%*2,A%,B%)
-  650 PROCtotal(F%*2+1,B%,A%)
-  660 ENDPROC
-  670 DEF PROCtotal(I%,G%,L%)
-  680 LOCAL T%
-  690 T%=HIMEM+308+5*I%?(HIMEM+286)
-  700 I%=1-SGN(G%-L%)
-  710 T%?I%=T%?I%+1
-  720 T%?3=T%?3+G%
-  730 T%?4=T%?4+L%
-  740 ENDPROC
-  750 DEF PROCtable
-  760 CLS
-  770 PRINT TAB(18);"P  W  D  L  F  A PTS"
-  780 FOR C%=0 TO 21
-  790 T%=HIMEM+308+5*C%
-  800 K%(C%)=((3*?T%+T%?1)*256+128+T%?3-T%?4)*256+T%?3
-  810 NEXT
-  820 @%=&903
-  830 FOR R%=1 TO 22
-  840 J%=0
-  850 FOR C%=1 TO 21
-  860 IF K%(C%)>K%(J%) J%=C%
-  870 NEXT
-  880 K%(J%)=-1
-  890 P%=HIMEM+13*J%:T%=HIMEM+308+5*J%
-  900 W%=?T%:D%=T%?1:L%=T%?2
-  910 PRINT R% " " FNname W%+D%+L% W% D% L% T%?3 T%?4 3*W%+D%
-  920 NEXT
-  930 @%=&90A
-  940 ENDPROC
+  580 DEF PROCscore(Y%)
+  590 PRINT TAB(0,Y%);H$;" ";A%;" ";V$;" ";B%
+  600 ENDPROC
+  610 DEF PROCfixture(F%)
+  620 X%=FNclub(F%,0):Y%=FNclub(F%,1)
+  630 P%=HIMEM+13*X%:H$=FNname:H%=P%?12
+  640 P%=HIMEM+13*Y%:V$=FNname:V%=P%?12
+  650 ENDPROC
+  660 DEF FNclub(F%,T%)
+  670 IF F%=0 T%=T%+S% ELSE T%=T%+F%
+  680 IF T% AND 1 F%=21-F%
+  690 IF F%>0 F%=1+(F%+20-S% MOD 21) MOD 21
+  700 F%=(F% AND 1)+21-ABS(21-2*F%)
+  710 =F%?(HIMEM+286)
+  720 DEF FNname
+  730 LOCAL I%,N$
+  740 FOR I%=0 TO 11:N$=N$+CHR$(P%?I%):NEXT
+  750 =N$
+  760 DEF PROCresult
+  770 R%=0
+  780 FOR G%=0 TO 10:R%=R%-(FNclub(G%,0)<X%):NEXT
+  790 PROCscore(R%)
+  800 PROCtotal(X%,A%,B%)
+  810 PROCtotal(Y%,B%,A%)
+  820 ENDPROC
+  830 DEF PROCtotal(C%,G%,L%)
+  840 LOCAL I%,T%
+  850 T%=HIMEM+308+5*C%
+  860 I%=1-SGN(G%-L%)
+  870 T%?I%=T%?I%+1
+  880 T%?3=T%?3+G%
+  890 T%?4=T%?4+L%
+  900 ENDPROC
+  910 DEF PROCtable
+  920 CLS
+  930 PRINT TAB(18);"P  W  D  L  F  A PTS"
+  940 FOR C%=0 TO 21
+  950 T%=HIMEM+308+5*C%
+  960 K%(C%)=((3*?T%+T%?1)*256+128+T%?3-T%?4)*256+T%?3
+  970 NEXT
+  980 @%=&903
+  990 FOR R%=1 TO 22
+ 1000 J%=0
+ 1010 FOR C%=1 TO 21
+ 1020 IF K%(C%)>K%(J%) J%=C%
+ 1030 NEXT
+ 1040 K%(J%)=-1
+ 1050 P%=HIMEM+13*J%:T%=HIMEM+308+5*J%
+ 1060 W%=?T%:D%=T%?1:L%=T%?2
+ 1070 PRINT R% " " FNname W%+D%+L% W% D% L% T%?3 T%?4 3*W%+D%
+ 1080 NEXT
+ 1090 @%=&90A
+ 1100 ENDPROC

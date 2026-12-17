@@ -29,6 +29,7 @@ node harness/match-check.mjs   # watches one match on the screen
 node harness/saturday-check.mjs # the opening day, from United's kick-off
 node harness/different-check.mjs # two switch-ons give two different Saturdays
 node harness/table-check.mjs  # the league table agrees with the results page
+node harness/next-check.mjs   # the Saturday after the opening day
 node harness/ratings-check.mjs # plays 100 matches on ten Beebs at once; takes about two minutes
 node harness/source-check.mjs  # src/ is what the machine lists; prints each program's size in bytes
 node harness/list.mjs src/match.bas  # after editing a program: replace the file with the machine's listing

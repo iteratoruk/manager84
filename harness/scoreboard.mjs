@@ -1,6 +1,6 @@
 // Outside the seal. Types the match program in, and reads a match off the screen as Miles would.
 import { readFileSync } from "node:fs";
-import { type, typeIn } from "./bench.mjs";
+import { press, type, typeIn } from "./bench.mjs";
 
 const source = (name) => readFileSync(new URL(`../src/${name}`, import.meta.url), "ascii");
 
@@ -60,4 +60,27 @@ export function allResults(session) {
         .map((line) => /^ *([A-Z ]+?) +(\d+) +([A-Z ]+?) +(\d+) *$/.exec(line))
         .filter(Boolean)
         .map(([, home, homeScore, away, awayScore]) => ({ home, away, score: `${homeScore}-${awayScore}` }));
+}
+
+// The table on the screen now: a position, a club and seven numbers on each line.
+export function leagueTable(session) {
+    return screen(session)
+        .map((line) => /^ *(\d+) +([A-Z ]+?)((?: +\d+){7}) *$/.exec(line))
+        .filter(Boolean)
+        .map(([, position, club, numbers]) => {
+            const [played, won, drawn, lost, goalsFor, against, points] = numbers.trim().split(/ +/).map(Number);
+            return { position: Number(position), club, played, won, drawn, lost, goalsFor, against, points };
+        });
+}
+
+// Miles watches the match that is on, presses SPACE at full time, and waits for the other results. Gives back them all.
+export async function playToResults(session) {
+    const fullTime = () => screen(session).some((line) => line.includes("FULL TIME"));
+    for (let frame = 0; frame < FRAMES_IN_A_MINUTE && !fullTime(); frame++) await session.runFor(FRAME);
+    await press(session, "Space");
+    // He is impatient, and presses SPACE while they come in. The Beeb forgets it.
+    await session.runFor(5 * 50 * FRAME);
+    await press(session, "Space");
+    await session.runFor(15 * 50 * FRAME);
+    return allResults(session);
 }
