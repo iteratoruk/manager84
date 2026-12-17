@@ -31,6 +31,7 @@ node harness/different-check.mjs # two switch-ons give two different Saturdays
 node harness/table-check.mjs  # the league table agrees with the results page
 node harness/next-check.mjs   # the Saturday after the opening day
 node harness/final-check.mjs  # a season's fixtures and the final table; makes up the first 40 Saturdays to save time
+node harness/save-check.mjs   # saves a season to cassette, and carries on with it on a fresh Beeb
 node harness/ratings-check.mjs # plays 100 matches on ten Beebs at once; takes about two minutes
 node harness/source-check.mjs  # src/ is what the machine lists; prints each program's size in bytes
 node harness/list.mjs src/match.bas  # after editing a program: replace the file with the machine's listing

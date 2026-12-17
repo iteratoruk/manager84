@@ -13,9 +13,9 @@ const session = await newMachine();
 const says = (words) => screen(session).some((line) => line.includes(words));
 const heading = () => says("P  W  D  L  F  A PTS");
 
-// The line of the program that starts each Saturday
+// The line of the program that shows the table after each Saturday
 const program = readFileSync(new URL("../src/match.bas", import.meta.url), "ascii");
-const startOfSaturday = Number(/^ *(\d+) REPEAT$/m.exec(program)[1]);
+const showTable = Number(/^ *(\d+) REPEAT$/m.exec(program)[1]);
 
 // Martin runs the game, so that it sets itself up, and stops it before kick-off
 await switchOn(session);
@@ -37,11 +37,13 @@ check("every club plays every Saturday", season.every((clubs) => new Set(clubs).
 const fixtures = new Set(season.flatMap((clubs) => Array.from({ length: 11 }, (_, i) => `${clubs[2 * i]} v ${clubs[2 * i + 1]}`)));
 check("each club plays every other home and away", fixtures.size === CLUBS * (CLUBS - 1), `${fixtures.size} of ${CLUBS * (CLUBS - 1)} different fixtures`);
 
-// He makes up 40 Saturdays of results, and starts the game again at the 41st
+// He makes up 40 Saturdays of results, and starts the game again at the table after the 40th
 await session.type("FOR S%=0 TO 39:FOR F%=0 TO 10:PROCfixture(F%):A%=RND(4)-1:B%=RND(3)-1:PROCtotal(X%,A%,B%):PROCtotal(Y%,B%,A%):NEXT:NEXT");
 await session.runFor(150 * SECOND);
-await type(session, "S%=40");
-await session.type(`GOTO ${startOfSaturday}`);
+await type(session, "S%=39");
+await session.type(`GOTO ${showTable}`);
+await session.runFor(5 * SECOND);
+await press(session, "Space");
 
 // Miles plays the 41st Saturday, and there is one more to come
 async function playSaturday() {
