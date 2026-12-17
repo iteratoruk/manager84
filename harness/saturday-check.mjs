@@ -1,6 +1,6 @@
 // Outside the seal. Scenarios: United's match comes first. The results come in. Everybody plays once.
 import { check, finish, newMachine, press, switchOn, type } from "./bench.mjs";
-import { FRAME, FRAMES_IN_A_MINUTE, allResults, fillDataBlock, look, screen, typeProgram } from "./scoreboard.mjs";
+import { FRAME, FRAMES_IN_A_MINUTE, allResults, fillDataBlock, kickOff, look, screen, typeProgram } from "./scoreboard.mjs";
 
 const UNITED = ["MAN UTD", "WATFORD"];
 // The other ten fixtures of Saturday 25 August 1984.
@@ -38,9 +38,9 @@ await fillDataBlock(session);
 await typeProgram(session);
 await type(session, "CLS");
 await session.type("RUN");
-// He presses SPACE to kick off
+// He picks his team and kicks off
 await session.runFor(SECOND * FRAME);
-await press(session, "Space");
+await kickOff(session);
 // Miles is impatient and presses SPACE during the match. The Beeb remembers it.
 await session.runFor(5 * SECOND * FRAME);
 await press(session, "Space");

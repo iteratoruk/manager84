@@ -1,6 +1,6 @@
 // Outside the seal. Scenarios: Miles saves the season. Miles carries on later. Miles changes his mind.
 import { check, finish, newMachine, press, switchOn } from "./bench.mjs";
-import { FRAME, KICK_OFF, LOAD, NEXT, SAVE, fillDataBlock, leagueTable, playToResults, screen, typeProgram } from "./scoreboard.mjs";
+import { FRAME, LOAD, NEXT, PICK, SAVE, fillDataBlock, kickOff, leagueTable, playToResults, screen, typeProgram } from "./scoreboard.mjs";
 import { recordTape } from "./tape-recorder.mjs";
 
 const SECOND = 50 * FRAME;
@@ -17,7 +17,7 @@ async function waitUntil(session, seconds, isSo) {
 }
 
 const atTable = (session) => leagueTable(session).length === CLUBS && says(session, NEXT);
-const atStart = (session) => says(session, KICK_OFF) && !says(session, "MINUTE");
+const atStart = (session) => says(session, PICK) && !says(session, "MINUTE");
 
 async function startGame() {
     const session = await newMachine();
@@ -29,9 +29,9 @@ async function startGame() {
     return session;
 }
 
-// SPACE, a Saturday, and SPACE again for the table. Gives back the results.
+// The team, a Saturday, and SPACE again for the table. Gives back the results.
 async function playSaturday(session) {
-    await press(session, "Space");
+    await kickOff(session);
     const results = await playToResults(session);
     await press(session, "Space");
     await waitUntil(session, 10, () => atTable(session));

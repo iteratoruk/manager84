@@ -1,7 +1,7 @@
 // Outside the seal. Scenario: Miles plays the tape.
 import { check, finish, newMachine, press, switchOn } from "./bench.mjs";
 import { makeMasterTape } from "./master-tape.mjs";
-import { FRAME, KICK_OFF, FRAMES_IN_A_MINUTE, allResults, look, screen } from "./scoreboard.mjs";
+import { FRAME, PICK, FRAMES_IN_A_MINUTE, allResults, kickOff, look, screen } from "./scoreboard.mjs";
 
 const UNITED = ["MAN UTD", "WATFORD"];
 const SECOND = 50 * FRAME;
@@ -12,7 +12,7 @@ const session = await newMachine();
 await switchOn(session);
 await session.loadTape("master.uef", tape);
 
-const ready = () => screen(session).some((line) => line.includes(KICK_OFF));
+const ready = () => screen(session).some((line) => line.includes(PICK));
 const started = () => look(session, UNITED) !== null;
 const onScreen = () =>
     screen(session)
@@ -28,7 +28,7 @@ for (; seconds < 180 && !ready() && !started(); seconds++) {
     else await session.runFor(SECOND);
 }
 
-// Then the game tells him to press SPACE to kick off, with nothing more to type
+// Then the game tells him to press SPACE, with nothing more to type
 const loaded = ready();
 check("the game loads and tells him to press SPACE", loaded, loaded ? "" : onScreen());
 
@@ -37,7 +37,7 @@ await session.runFor(5 * SECOND);
 check("SPACE pressed while it loads does not start the match", loaded && ready() && !started());
 
 // And he can play the opening day through to eleven results
-await press(session, "Space");
+await kickOff(session);
 await session.runFor(SECOND);
 check("SPACE kicks off", loaded && started());
 for (let frame = 0; loaded && frame < FRAMES_IN_A_MINUTE && !look(session, UNITED)?.over; frame++) await session.runFor(FRAME);

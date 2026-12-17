@@ -1,6 +1,6 @@
 // Outside the seal. Scenarios: The next Saturday. The table adds up.
 import { check, finish, newMachine, press, switchOn } from "./bench.mjs";
-import { FRAME, NEXT, allResults, fillDataBlock, leagueTable, playToResults, screen, typeProgram } from "./scoreboard.mjs";
+import { FRAME, NEXT, allResults, fillDataBlock, kickOff, leagueTable, playToResults, screen, typeProgram } from "./scoreboard.mjs";
 
 const SECOND = 50 * FRAME;
 const CLUBS = 22;
@@ -19,7 +19,7 @@ await fillDataBlock(session);
 await typeProgram(session);
 await session.type("RUN");
 await session.runFor(SECOND);
-await press(session, "Space");
+await kickOff(session);
 const firstDay = await playToResults(session);
 await press(session, "Space");
 // He is impatient, and presses SPACE while it is being drawn. The Beeb forgets it.
@@ -31,8 +31,8 @@ check("he has seen the whole table", leagueTable(session).length === CLUBS, `${l
 // And the screen tells him to press SPACE for the next Saturday
 check("the screen tells him to press SPACE for the next Saturday", says(NEXT));
 
-// When he presses SPACE, then he watches United play a different club
-await press(session, "Space");
+// When he presses SPACE and picks his team, then he watches United play a different club
+await kickOff(session);
 await session.runFor(2 * SECOND);
 const match = matchOn();
 const different = match && clubsIn([match]).includes("MAN UTD") && opponent(match) !== opponent(unitedIn(firstDay));

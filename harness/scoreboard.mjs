@@ -5,7 +5,7 @@ import { press, type, typeIn } from "./bench.mjs";
 const source = (name) => readFileSync(new URL(`../src/${name}`, import.meta.url), "ascii");
 
 // What the opening screen tells Miles to press
-export const KICK_OFF = "SPACE Kick off";
+export const PICK = "SPACE Pick the team";
 export const LOAD = "Load a season";
 // And what the results and the table tell him
 export const TABLE = "SPACE League table";
@@ -82,6 +82,35 @@ export function find(lines, words) {
         const all = (key) => (letters.every((letter) => letter[key] === letters[0][key]) ? letters[0][key] : undefined);
         return { row, ink: all("ink"), paper: all("paper"), tall: all("tall") };
     }
+}
+
+// A line is red if its paper is red all the way across, but for the two spaces that it takes to turn it red
+export const isRed = (line) => line.slice(2).every(({ paper }) => paper === "red");
+
+// United's squad for August 1984, as it goes up on the screen. Bailey is the only goalkeeper.
+export const GOALKEEPER = "BAILEY";
+export const SQUAD = [
+    ...[GOALKEEPER, "ALBISTON", "DUXBURY", "MCQUEEN", "MORAN", "HOGG"],
+    ...["MOSES", "MUHREN", "ROBSON", "STRACHAN", "OLSEN", "GRAHAM"],
+    ...["STAPLETON", "WHITESIDE", "BRAZIL", "HUGHES"],
+];
+
+// The players on the screen now: the key for each, if he has one, and whether he is in. A player who is in has a red bar.
+export function team(session) {
+    return picture(session)
+        .map((line) => ({ line, seen: /^ *(?:([A-Z]) +)?([A-Z]{2,}) *$/.exec(line.map(({ character }) => character).join("")) }))
+        .filter(({ seen }) => seen && SQUAD.includes(seen[2]))
+        .map(({ line, seen }) => ({ name: seen[2], key: seen[1], picked: isRed(line) }));
+}
+
+// Miles presses SPACE to pick the team, puts players in until he has eleven, and presses SPACE to kick off.
+export async function kickOff(session) {
+    await press(session, "Space");
+    await session.runFor(2 * 50 * FRAME);
+    const players = team(session);
+    const spaces = 11 - players.filter(({ picked }) => picked).length;
+    for (const { key } of players.filter(({ key, picked }) => key && !picked).slice(0, spaces)) await press(session, `Key${key}`);
+    await press(session, "Space");
 }
 
 // What the screen says: the clock or full time, each club's score, and a line for each goal.

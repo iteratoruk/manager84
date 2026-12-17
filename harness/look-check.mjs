@@ -1,6 +1,6 @@
 // Outside the seal. The look of a United programme. Scenarios: The cover. The match. The results and the table.
 import { check, finish, newMachine, press, switchOn, type } from "./bench.mjs";
-import { FRAME, FRAMES_IN_A_MINUTE, KICK_OFF, LOAD, fillDataBlock, find, look, picture, playToResults, typeProgram } from "./scoreboard.mjs";
+import { FRAME, FRAMES_IN_A_MINUTE, LOAD, PICK, fillDataBlock, find, isRed, kickOff, look, picture, playToResults, typeProgram } from "./scoreboard.mjs";
 
 const SECOND = 50 * FRAME;
 
@@ -9,8 +9,6 @@ await switchOn(session);
 await fillDataBlock(session);
 await typeProgram(session);
 
-// A line is red if its paper is red all the way across, but for the two spaces that it takes to turn it red
-const isRed = (line) => line.slice(2).every(({ paper }) => paper === "red");
 const describe = (seen) => (seen ? `${seen.ink ?? "two colours"} on ${seen.paper}${seen.tall ? ", tall" : ""}` : "not there");
 
 // When Miles starts the game
@@ -28,8 +26,8 @@ for (const title of ["FIRST DIVISION", "SEASON 1984-85"]) {
 const ground = find(cover, "Old Trafford, 3 o'clock");
 check("so is where and when the match is", ground?.paper === "red", describe(ground));
 
-// And under it which keys kick off and load a season
-for (const prompt of [KICK_OFF, LOAD]) {
+// And under it which keys pick the team and load a season
+for (const prompt of [PICK, LOAD]) {
     const seen = find(cover, prompt);
     check(`${prompt} is under it`, seen?.paper === "black" && seen.row > redLines, describe(seen));
 }
@@ -75,7 +73,7 @@ check("the other club's goals do not", theirs.length > 0 && theirs.every(({ line
 await type(session, "CLS");
 await session.type("RUN");
 await session.runFor(2 * SECOND);
-await press(session, "Space");
+await kickOff(session);
 await playToResults(session);
 const page = picture(session);
 

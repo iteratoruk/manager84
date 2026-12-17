@@ -19,7 +19,7 @@ export async function makeMasterTape() {
     await save(session, 'SAVE "LOADER"');
     await type(session, "NEW");
     await fillDataBlock(session);
-    await save(session, "*SAVE CLUBS 5C00 +134");
+    await save(session, "*SAVE CLUBS 5C00 +21A");
     await typeProgram(session);
     await save(session, 'SAVE "SATURDAY"');
     session.destroy();

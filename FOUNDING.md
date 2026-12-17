@@ -61,24 +61,24 @@ Opening split **[proposed]**:
 | Headroom (variables, stack) | 3,584 |
 | **Total** | **28,160** |
 
-**[settled]** The data block is 8,192 bytes at `&5C00`, and the program brings HIMEM down to it. It starts with the 22 clubs in alphabetical order, so that clubs level in the table fall into place, 13 bytes each: a 12-character name padded with spaces, then the rating. At byte 286 are the club numbers of the opening day's eleven fixtures, home then away, with United's first. At byte 308 are the running totals, five bytes a club in the same order: won, drawn, lost, goals for, goals against. Byte 418 is the number of Saturdays played before the one on the table. `src/clubs.bas` fills the clubs and the fixtures and does not ship. The other two lines of the split are still **[proposed]**.
+**[settled]** The data block is 8,192 bytes at `&5C00`, and the program brings HIMEM down to it. It starts with the 22 clubs in alphabetical order, so that clubs level in the table fall into place, 13 bytes each: a 12-character name padded with spaces, then the rating. At byte 286 are the club numbers of the opening day's eleven fixtures, home then away, with United's first. At byte 308 are the running totals, five bytes a club in the same order: won, drawn, lost, goals for, goals against. Byte 418 is the number of Saturdays played before the one on the table. Bytes 419 to 434 are United's sixteen players, 1 for each who is in the team. Their surnames start at byte 435, one after another, with 128 added to the last letter of each to show where it ends. `src/clubs.bas` fills the clubs, the fixtures and the surnames, and does not ship. The other two lines of the split are still **[proposed]**.
 
 House rules **[proposed]**:
 
 - Every feature is priced in bytes before it is built. Martin keeps the ledger.
 - Miles has an allowance of 1,024 bytes inside the data block for random events in his own voice.
 - Data lives in one reserved block, read and written with the `?` operator. Integer arrays cost four bytes an element and are not used for the database.
-- Data is not held in DATA statements, which store everything twice. **[settled]** The cassette carries three files: a small loader, the data block, and the program. The loader fetches the block with `*LOAD` and then chains the program. Only the bytes of the block in use go on the tape, which is 308 today.
+- Data is not held in DATA statements, which store everything twice. **[settled]** The cassette carries three files: a small loader, the data block, and the program. The loader fetches the block with `*LOAD` and then chains the program. Only the bytes of the block in use go on the tape, which is 538 today.
 - The whole game state is that one block. Saving a season is a `*SAVE` of it to tape.
 - A% to Z% are the working variables. REMs do not ship.
 
 ## 6. Who has a name
 
-**[open]** The First Division is 22 clubs. At 16 players a club and about 10 bytes a player, a full named database is 3,520 bytes. That fits the data block only if the program stays near 16K, and it competes with everything else.
+**[settled]** Miles wants every name in the Panini album. United's squad is named now. Martin sets 2,075 bytes of the data block aside for the other 21 clubs, and does not type them in until something in the game shows them. The whole album, with Chelsea, Newcastle and Sheffield Wednesday filled in, is about 2,175 bytes: surnames only, with one byte more for each player.
 
-**[proposed]** Build the engine first, measure the program, and buy names with what is left. Fallback if the program runs long: the player's squad is named, and each other club is a rating plus one or two named stars.
+**[settled]** The album is Panini's Football 84, last season's. It is the starting point for who exists. The brothers bring United's squad up to date for August 1984 from Shoot! and the like, so players who have left are out and the summer's signings are in.
 
-The Panini album is the limit of who exists.
+**[open]** Chelsea, Newcastle and Sheffield Wednesday were in the Second Division, and the album gives them a badge and a team photo but no players of their own. Who plays for them can wait until the other clubs are named.
 
 ## 7. The bias table
 
@@ -159,14 +159,15 @@ Scenario: Miles plays the tape
 ## 9. Open decisions
 
 - The name of the game, and of the brothers' label.
-- Who has a name (section 6).
+- Who plays for the three promoted clubs (section 6).
 - Which lower-division clubs make the Cup list.
 - Whether the player may manage any club, or whether Miles insists nobody would want anyone but United.
 - What a match looks like on screen in Mode 7. **[settled]** for the first attempt: goals appear as the minutes tick by. This is a Miles demand and may be argued back later. The clock is at the top, the two clubs and their scores are below it, and under them is a line for each goal with its minute and club. United's goals have a red bar behind them.
 - How many goals. **[settled]** About three a match between equal clubs. Four or five by one club is rare, and comes out of the chance in each minute with no special case in the code.
 - How ratings count. **[settled]** The two clubs share the goals in proportion to their ratings, so a 9 and a 7 share them 9 to 7. In each minute a club's chance is its rating out of 30 times the two ratings added together. Martin can explain it.
 - The first Saturday. **[settled]** The real opening day, 25 August 1984: Man Utd v Watford, Arsenal v Chelsea, Aston Villa v Coventry, Everton v Spurs, Leicester v Newcastle, Luton v Stoke, Norwich v Liverpool, QPR v West Brom, Sheff Wed v Nottm Forest, Sunderland v Southampton, West Ham v Ipswich. United's match is watched first, then the other ten results come in. The results are listed in alphabetical order by home team, with United's in its place.
-- Kick-off. **[settled]** The game says `PRESS SPACE TO KICK OFF` and waits. The moment Miles presses it, read from the Beeb's clock, seeds the random numbers, so each Saturday is different. Without it every switch-on gave the same eleven results.
+- Kick-off. **[settled]** The cover says `SPACE Pick the team` and waits. The moment Miles presses it, read from the Beeb's clock, seeds the random numbers, so each Saturday is different. Without it every switch-on gave the same eleven results.
+- Picking the team. **[settled]** Before each match Miles sees United's sixteen players. Each has a letter that puts him in or takes him out, and a red bar when he is in. Bailey is the only goalkeeper, so he is always in and has no letter.
 - The fixtures. **[settled]** They come from rules and do not follow the real 1984/85 list after the opening day. Each club plays every other club home and away, and that is the season. Martin points out that this will matter when there is more than one season. The game works each Saturday out from the opening day's list and the number of the week: United stand still and the other clubs move round one place. From the 22nd Saturday home and away are swapped. The list itself never changes.
 - The end of the season. **[settled]** After 42 Saturdays the table says `FINAL TABLE` and names the club at the top, as in `MAN UTD ARE CHAMPIONS`. That is the pay-off for Miles. The game stops there for now.
 - Saving the season. **[settled]** Miles saves from the table and loads from the opening screen. The file is always called `SEASON` and is 111 bytes, the running totals and the week, so he must rewind and record over the old one. ESCAPE while saving or loading takes him back with nothing lost.

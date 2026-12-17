@@ -1,6 +1,6 @@
 // Outside the seal. Scenarios: The table after the opening day. The clubs are in the right order. The opening day again.
 import { check, finish, newMachine, press, switchOn } from "./bench.mjs";
-import { FRAME, TABLE, fillDataBlock, leagueTable, playToResults, screen, typeProgram } from "./scoreboard.mjs";
+import { FRAME, TABLE, fillDataBlock, kickOff, leagueTable, playToResults, screen, typeProgram } from "./scoreboard.mjs";
 
 const SECOND = 50 * FRAME;
 
@@ -11,7 +11,7 @@ const says = (words) => screen(session).some((line) => line.includes(words));
 async function playOpeningDay() {
     await session.type("RUN");
     await session.runFor(SECOND);
-    await press(session, "Space");
+    await kickOff(session);
     return playToResults(session);
 }
 

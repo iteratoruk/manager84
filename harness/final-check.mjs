@@ -2,7 +2,7 @@
 // Martin takes a short cut: he stops the game, asks it for its fixtures, and makes up the results of the first 40 Saturdays.
 import { readFileSync } from "node:fs";
 import { check, finish, newMachine, press, switchOn, type } from "./bench.mjs";
-import { FRAME, NEXT, fillDataBlock, find, leagueTable, picture, playToResults, screen, typeProgram } from "./scoreboard.mjs";
+import { FRAME, NEXT, fillDataBlock, find, kickOff, leagueTable, picture, playToResults, screen, typeProgram } from "./scoreboard.mjs";
 
 const SECOND = 50 * FRAME;
 const CLUBS = 22;
@@ -44,7 +44,7 @@ await type(session, "I%=HIMEM+353:?I%=30:I%?1=0:I%?2=10:I%?3=60:I%?4=20");
 await type(session, "S%=39");
 await session.type(`GOTO ${showTable}`);
 await session.runFor(5 * SECOND);
-await press(session, "Space");
+await kickOff(session);
 
 // Miles plays the 41st Saturday, and there is one more to come
 async function playSaturday() {
@@ -58,7 +58,7 @@ const played = () => [...new Set(leagueTable(session).map((row) => row.played))]
 check("after 41 Saturdays he is offered the last", played() === "41" && says(NEXT) && !says("FINAL TABLE"), `${played()} played`);
 
 // Scenario: The final table. Given Miles has seen the results of the 42nd Saturday, when he presses SPACE for the table
-await press(session, "Space");
+await kickOff(session);
 const last = await playSaturday();
 check("he has seen eleven results on the 42nd Saturday", last.length === 11, `${last.length} seen`);
 
