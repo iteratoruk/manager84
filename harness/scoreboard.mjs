@@ -89,18 +89,20 @@ export const isRed = (line) => line.slice(2).every(({ paper }) => paper === "red
 
 // United's squad for August 1984, as it goes up on the screen. Bailey is the only goalkeeper.
 export const GOALKEEPER = "BAILEY";
-export const SQUAD = [
-    ...[GOALKEEPER, "ALBISTON", "DUXBURY", "MCQUEEN", "MORAN", "HOGG"],
-    ...["MOSES", "MUHREN", "ROBSON", "STRACHAN", "OLSEN", "GRAHAM"],
-    ...["STAPLETON", "WHITESIDE", "BRAZIL", "HUGHES"],
-];
+// The mark out of 9 is what the brothers think of each.
+export const MARKS = {
+    ...{ [GOALKEEPER]: 8, ALBISTON: 7, DUXBURY: 8, MCQUEEN: 7, MCGRATH: 7, MORAN: 8, HOGG: 6 },
+    ...{ MOSES: 7, MUHREN: 8, ROBSON: 9, STRACHAN: 9, OLSEN: 8, GRAHAM: 6 },
+    ...{ STAPLETON: 8, WHITESIDE: 9, BRAZIL: 7, HUGHES: 9 },
+};
+export const SQUAD = Object.keys(MARKS);
 
-// The players on the screen now: the key for each, if he has one, and whether he is in. A player who is in has a red bar.
+// The players on the screen now: the key for each, if he has one, his mark, and whether he is in. A player who is in has a red bar.
 export function team(session) {
     return picture(session)
-        .map((line) => ({ line, seen: /^ *(?:([A-Z]) +)?([A-Z]{2,}) *$/.exec(line.map(({ character }) => character).join("")) }))
+        .map((line) => ({ line, seen: /^ *(?:([A-Z]) +)?([A-Z]{2,})(?: +(\d))? *$/.exec(line.map(({ character }) => character).join("")) }))
         .filter(({ seen }) => seen && SQUAD.includes(seen[2]))
-        .map(({ line, seen }) => ({ name: seen[2], key: seen[1], picked: isRed(line) }));
+        .map(({ line, seen }) => ({ name: seen[2], key: seen[1], mark: seen[3] && Number(seen[3]), picked: isRed(line) }));
 }
 
 // Miles presses SPACE to pick the team, puts players in until he has eleven, and presses SPACE to kick off.
@@ -120,7 +122,7 @@ export async function fillTeam(session) {
 
 // Martin types a team straight into the data block, for a match with no Saturday round it: Bailey and the next ten.
 export async function typeTeam(session) {
-    await type(session, "FOR I%=419 TO 434:I%?HIMEM=-(I%<430):NEXT");
+    await type(session, "FOR I%=419 TO 435:I%?HIMEM=-(I%<430):NEXT");
 }
 
 // Whose goal it is: a goal with a player's name on it is United's

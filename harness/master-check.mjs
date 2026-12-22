@@ -7,7 +7,7 @@ import { recordTape } from "./tape-recorder.mjs";
 const SECOND = 2000000;
 const PAGE = 0x0e00;
 const CLUBS = 0x5c00;
-const CLUBS_LENGTH = 0x21a;
+const CLUBS_LENGTH = 0x243;
 const LONGEST_LEADER = 27; // seconds: the most that one leader on the recording can hold
 
 const clubs = (session) => session.readMemory(CLUBS, CLUBS_LENGTH);
@@ -35,7 +35,7 @@ await fillDataBlock(martins);
 const clubsBefore = clubs(martins);
 const cassette = recordTape(martins);
 const savedClubs = await save(martins, `*SAVE CLUBS ${CLUBS.toString(16).toUpperCase()} +${CLUBS_LENGTH.toString(16)}`);
-check("the machine says it saved the clubs", /CLUBS +02 021A/.test(savedClubs));
+check("the machine says it saved the clubs", /CLUBS +02 0243/.test(savedClubs));
 
 // And the cassette motor has been off for longer than one leader can last
 await martins.runFor((LONGEST_LEADER + 3) * SECOND);

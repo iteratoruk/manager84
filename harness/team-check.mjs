@@ -1,6 +1,6 @@
-// Outside the seal. Scenarios: Picking the team. Eleven, no more and no fewer. The scorers.
+// Outside the seal. Scenarios: Picking the team. The marks. Eleven, no more and no fewer. The scorers.
 import { check, finish, newMachine, press, switchOn, type } from "./bench.mjs";
-import { FRAME, FRAMES_IN_A_MINUTE, GOALKEEPER, SQUAD, fillDataBlock, find, look, picture, screen, team, typeProgram } from "./scoreboard.mjs";
+import { FRAME, FRAMES_IN_A_MINUTE, GOALKEEPER, MARKS, SQUAD, fillDataBlock, find, look, picture, screen, team, typeProgram } from "./scoreboard.mjs";
 
 const SECOND = 50 * FRAME;
 
@@ -19,18 +19,22 @@ await session.runFor(2 * SECOND);
 const heading = find(picture(session), "PICK THE TEAM");
 check("the page has a red heading in tall letters", heading?.paper === "red" && heading.tall === true);
 
-// And he sees United's sixteen players, with Bailey already in goal
+// And he sees United's seventeen players, with Bailey already in goal
 const names = (players) => players.map(({ name }) => name).join(", ");
 const picked = () => names(team(session).filter((player) => player.picked));
 const count = () => Number(/\b(\d+) PICKED\b/.exec(screen(session).join("\n"))?.[1]);
 const squad = team(session);
-check("he sees United's sixteen players", squad.length === 16 && new Set(squad.map(({ name }) => name)).size === 16, `${squad.length} seen`);
-check("Bailey is in, and nobody else yet", squad.length === 16 && picked() === GOALKEEPER, picked());
+check("he sees United's seventeen players", names(squad) === SQUAD.join(", "), `${squad.length} seen`);
+check("Bailey is in, and nobody else yet", squad.length === SQUAD.length && picked() === GOALKEEPER, picked());
+
+// Scenario: The marks. Then he sees each player's mark beside his name
+const wrong = SQUAD.filter((name) => squad.find((player) => player.name === name)?.mark !== MARKS[name]);
+check("each player's mark is beside his name", wrong.length === 0, wrong.length ? `not ${wrong.join(", ")}` : "");
 
 // And he can put any other player in or take him out with one key
 const outfield = squad.filter(({ name }) => name !== GOALKEEPER);
 const keys = new Set(outfield.map(({ key }) => key).filter(Boolean));
-check("every other player has a key of his own", outfield.length === 15 && keys.size === 15, [...keys].join(""));
+check("every other player has a key of his own", outfield.length === 16 && keys.size === 16, [...keys].join(""));
 check("Bailey has no key", squad.some(({ name, key }) => name === GOALKEEPER && key === undefined));
 
 // He puts them all in, one by one, and then takes them all out again. Only the player whose key it is may change.
@@ -48,7 +52,7 @@ for (const way of ["in", "out"]) {
         if (count() !== inNow.size) mistakes.count.push(name);
     }
 }
-const all = outfield.length === 15;
+const all = outfield.length === 16;
 check("his key puts a player in, and nobody else", all && mistakes.in.length === 0, mistakes.in.join(", "));
 check("his key takes him out again", all && mistakes.out.length === 0, mistakes.out.join(", "));
 

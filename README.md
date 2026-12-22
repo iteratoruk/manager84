@@ -9,12 +9,12 @@ This is a retro-programming exercise, not a product. It is unfinished.
 ## What it does today
 
 - Loads from a cassette image with `CHAIN""`, as a three-file master tape.
-- Lets Miles pick eleven from Manchester United's squad of sixteen before each match.
+- Lets Miles pick eleven from Manchester United's squad of seventeen before each match.
 - Plays the real opening day of the 1984/85 First Division, 25 August 1984.
 - Shows Manchester United's match minute by minute, with goals arriving as the clock ticks and the scorer's name on each of United's.
 - Brings in the other ten results, then the league table.
 - Plays on through 42 Saturdays to a final table and a champion.
-- Saves and loads a season on tape, in 127 bytes.
+- Saves and loads a season on tape, in 128 bytes.
 
 The whole game is one BASIC program of 181 lines, plus a two-line loader. The team he picks decides who scores, but not yet how well United play. There are no transfers and no FA Cup yet.
 
