@@ -16,7 +16,7 @@ This is a retro-programming exercise, not a product. It is unfinished.
 - Plays on through 42 Saturdays to a final table and a champion.
 - Saves and loads a season on tape, in 128 bytes.
 
-The whole game is one BASIC program of 181 lines, plus a two-line loader. The team he picks decides who scores, but not yet how well United play. There are no transfers and no FA Cup yet.
+The whole game is one BASIC program of 187 lines, plus a two-line loader. The team he picks decides who scores and how well United play. There are no transfers and no FA Cup yet.
 
 ## Why do this
 

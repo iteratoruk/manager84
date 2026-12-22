@@ -85,8 +85,8 @@
   850 ENDPROC
   860 DEF PROCfixture(F%)
   870 X%=FNclub(F%,0):Y%=FNclub(F%,1)
-  880 P%=HIMEM+13*X%:H$=FNname:H%=P%?12
-  890 P%=HIMEM+13*Y%:V$=FNname:V%=P%?12
+  880 P%=HIMEM+13*X%:H$=FNname:H%=FNrating(X%)
+  890 P%=HIMEM+13*Y%:V$=FNname:V%=FNrating(Y%)
   900 ENDPROC
   910 DEF FNclub(F%,T%)
   920 IF F%=0 T%=T%+S% ELSE T%=T%+F%-(S%>20)
@@ -179,3 +179,9 @@
  1790 FOR J%=1 TO I%:REPEAT P%=P%+1:UNTIL ?P%>127:NEXT
  1800 REPEAT P%=P%+1:N$=N$+CHR$(?P% AND 127):UNTIL ?P%>127
  1810 =N$
+ 1820 DEF FNrating(C%)
+ 1830 LOCAL I%,R%
+ 1840 IF C%<>9 =11*P%?12
+ 1850 R%=11
+ 1860 FOR I%=0 TO 16:R%=R%+I%?(HIMEM+436)*I%?(HIMEM+419):NEXT
+ 1870 =R%

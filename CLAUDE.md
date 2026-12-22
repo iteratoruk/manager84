@@ -33,6 +33,7 @@ node harness/next-check.mjs   # the Saturday after the opening day
 node harness/final-check.mjs  # a season's fixtures and the final table; makes up the first 40 Saturdays to save time
 node harness/save-check.mjs   # saves a season to cassette, and carries on with it on a fresh Beeb
 node harness/team-check.mjs   # picking the United team
+node harness/better-check.mjs # a better eleven scores more, and the other clubs are as they were
 node harness/look-check.mjs   # colours and tall letters: the look of a United programme
 node harness/ratings-check.mjs # plays 100 matches on ten Beebs at once; takes about two minutes
 node harness/source-check.mjs  # src/ is what the machine lists; prints each program's size in bytes
